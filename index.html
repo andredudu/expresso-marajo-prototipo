@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Expresso Icoaraci–Marajó · Passagens Online</title>
+  <title>Expresso Manu · Icoaraci–Marajó</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -969,8 +969,8 @@
             </svg>
           </div>
           <div>
-            <h1>Expresso Icoaraci–Marajó</h1>
-            <div class="brand-sub">Passagens online · Somente passageiro a pé</div>
+            <h1>Expresso Manu</h1>
+            <div class="brand-sub">Icoaraci ↔ Marajó · Somente passageiro a pé</div>
           </div>
         </div>
         <span class="demo-chip">Protótipo</span>
@@ -1477,7 +1477,7 @@
         qty,
         seats: assignedSeats,
         total,
-        pixPayload: `00020126480014BR.GOV.BCB.PIX0126demo@expressomarajo.local5204000053039865405${total.toFixed(2)}5802BR5921EXPRESSO MARAJO DEMO6005BELEM62150511${code}6304DEMO`
+        pixPayload: `00020126480014BR.GOV.BCB.PIX0126demo@expressomanu.local5204000053039865405${total.toFixed(2)}5802BR5921EXPRESSO MANU DEMO6005BELEM62150511${code}6304DEMO`
       };
 
       if (type === 'gratuidade') {
@@ -1643,7 +1643,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'lista-embarque-expresso-marajo.csv';
+      a.download = 'lista-embarque-expresso-manu.csv';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
