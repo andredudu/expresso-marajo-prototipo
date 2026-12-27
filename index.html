@@ -2,123 +2,161 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Expresso Icoaraci–Marajó · Passagens Online (Protótipo)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Expresso Icoaraci–Marajó · Passagens Online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #eef3f7;
+      --bg: #edf2f7;
       --surface: #ffffff;
       --surface-soft: #f6f9fc;
-      --navy: #0b2545;
-      --ocean: #0e6ba8;
-      --ocean-dark: #094f7e;
+      --navy: #071e3d;
+      --navy-mid: #0d325c;
+      --ocean: #0b6bcb;
+      --ocean-soft: #eaf4ff;
       --teal: #0d9488;
       --teal-soft: #e6f7f5;
-      --text: #102a43;
-      --muted: #52677d;
-      --border: #d9e3ec;
-      --success-bg: #e6f6ec;
-      --success-text: #136f3e;
-      --warn-bg: #fff6e5;
-      --warn-text: #9a5b00;
-      --danger-bg: #fdecec;
-      --danger-text: #b42318;
-      --shadow: 0 10px 30px rgba(11, 37, 69, 0.08);
-      --radius: 16px;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --danger: #b42318;
+      --danger-soft: #fee4e2;
+      --success: #0f7640;
+      --success-soft: #e3f7ec;
+      --text: #0f253e;
+      --muted: #566b82;
+      --border: #dce5ef;
+      --shadow-sm: 0 2px 10px rgba(7, 30, 61, 0.05);
+      --shadow-md: 0 12px 32px rgba(7, 30, 61, 0.09);
+      --radius: 18px;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: linear-gradient(180deg, #e7f0f7 0%, #f4f7fa 45%, #eef3f7 100%);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
       line-height: 1.45;
+      font-variant-numeric: tabular-nums;
     }
 
+    /* HERO */
     .hero {
-      background: linear-gradient(135deg, var(--navy) 0%, #123c69 55%, var(--ocean) 100%);
+      background: radial-gradient(circle at 88% 12%, rgba(20, 184, 166, 0.28), transparent 45%),
+                  linear-gradient(145deg, var(--navy) 0%, var(--navy-mid) 52%, #0d589c 100%);
       color: #fff;
-      padding: 24px 16px 44px;
+      padding: 20px 16px 46px;
       position: relative;
       overflow: hidden;
     }
 
-    .hero::after {
-      content: "";
+    .hero-wave {
       position: absolute;
       left: 0;
       right: 0;
       bottom: -1px;
-      height: 22px;
-      background: var(--bg);
-      border-radius: 24px 24px 0 0;
+      width: 100%;
+      height: 28px;
+      display: block;
     }
 
     .hero-inner {
-      max-width: 600px;
+      max-width: 580px;
       margin: 0 auto;
     }
 
-    .demo-pill {
-      display: inline-flex;
+    .hero-top {
+      display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
       background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      color: #e6f4ff;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 5px 11px;
-      border-radius: 999px;
-      margin-bottom: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      backdrop-filter: blur(8px);
     }
 
-    .hero h1 {
-      margin: 0 0 6px;
-      font-size: 24px;
-      letter-spacing: -0.02em;
-    }
-
-    .hero p {
+    .brand h1 {
       margin: 0;
-      font-size: 14px;
-      color: rgba(255, 255, 255, 0.85);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
     }
 
-    .hero-tags {
+    .brand-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.78);
+      margin-top: 2px;
+    }
+
+    .demo-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #e6f4ff;
+      white-space: nowrap;
+    }
+
+    .hero-meta {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
+      gap: 6px;
     }
 
-    .hero-tag {
-      font-size: 12px;
-      background: rgba(255, 255, 255, 0.12);
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
       padding: 4px 10px;
-      border-radius: 8px;
-      color: #f0f7ff;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.92);
     }
 
+    /* MAIN SHELL */
     .container {
-      max-width: 600px;
-      margin: -18px auto 0;
-      padding: 0 14px 56px;
+      max-width: 580px;
+      margin: -22px auto 0;
+      padding: 0 14px 64px;
       position: relative;
       z-index: 2;
     }
 
+    /* MODE SWITCH */
     .mode-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
       background: var(--surface);
       padding: 5px;
-      border-radius: 14px;
-      box-shadow: var(--shadow);
+      border-radius: 15px;
+      box-shadow: var(--shadow-md);
       border: 1px solid var(--border);
       margin-bottom: 16px;
     }
@@ -126,57 +164,66 @@
     .mode-btn {
       border: 0;
       background: transparent;
-      padding: 11px 12px;
-      border-radius: 10px;
-      font-size: 14px;
+      padding: 11px 10px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 13.5px;
       font-weight: 700;
       color: var(--muted);
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
       transition: all 0.2s ease;
     }
 
     .mode-btn.active {
       background: var(--navy);
       color: #fff;
+      box-shadow: 0 4px 12px rgba(7, 30, 61, 0.22);
     }
 
+    /* STEPPER */
     .stepper {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .step-item {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 9px 10px;
+      padding: 8px 10px;
       font-size: 12px;
+      font-weight: 600;
       color: var(--muted);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      transition: all 0.2s ease;
     }
 
     .step-num {
-      width: 22px;
-      height: 22px;
+      width: 21px;
+      height: 21px;
       border-radius: 50%;
-      background: #e7eef5;
+      background: #e6eef7;
       color: var(--muted);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
+      font-size: 11px;
+      font-weight: 800;
       flex-shrink: 0;
     }
 
     .step-item.active {
       border-color: var(--ocean);
+      background: var(--ocean-soft);
       color: var(--navy);
-      font-weight: 700;
-      background: #f0f8ff;
     }
 
     .step-item.active .step-num {
@@ -185,35 +232,49 @@
     }
 
     .step-item.done {
-      border-color: #b7e4c7;
-      color: var(--success-text);
-      background: var(--success-bg);
+      border-color: #a7e3c3;
+      background: var(--success-soft);
+      color: var(--success);
     }
 
     .step-item.done .step-num {
-      background: var(--success-text);
+      background: var(--success);
       color: #fff;
     }
 
+    /* CARDS */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 18px;
       margin-bottom: 14px;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
     .card-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin: 0 0 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      font-size: 15.5px;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.01em;
+      color: var(--navy);
     }
 
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 2px 0 0;
+    }
+
+    /* ROUTE SELECTOR */
     .route-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -224,71 +285,80 @@
     .choice-card {
       border: 1.5px solid var(--border);
       background: var(--surface-soft);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 12px;
       text-align: left;
       cursor: pointer;
       color: var(--text);
+      font-family: inherit;
       transition: all 0.18s ease;
-    }
-
-    .choice-card:hover {
-      border-color: var(--ocean);
     }
 
     .choice-card.active {
       border-color: var(--ocean);
-      background: #edf6ff;
-      box-shadow: 0 0 0 3px rgba(14, 107, 168, 0.12);
+      background: var(--ocean-soft);
+      box-shadow: 0 0 0 3px rgba(11, 107, 203, 0.12);
+    }
+
+    .route-code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ocean);
+      margin-bottom: 3px;
+      display: block;
     }
 
     .choice-card strong {
       display: block;
-      font-size: 14px;
-      margin-bottom: 2px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--navy);
     }
 
-    .choice-card span {
-      font-size: 12px;
+    .choice-card span.sub {
+      display: block;
+      font-size: 11.5px;
       color: var(--muted);
+      margin-top: 2px;
     }
 
+    /* TIMES */
     .times-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 14px;
     }
 
     .time-card {
       border: 1.5px solid var(--border);
       background: #fff;
-      border-radius: 12px;
-      padding: 11px 12px;
+      border-radius: 14px;
+      padding: 12px;
       text-align: left;
       cursor: pointer;
+      font-family: inherit;
       transition: all 0.18s ease;
     }
 
-    .time-card:hover { border-color: var(--ocean); }
-
     .time-card.active {
       border-color: var(--ocean);
-      background: #edf6ff;
-      box-shadow: 0 0 0 3px rgba(14, 107, 168, 0.12);
+      background: var(--ocean-soft);
+      box-shadow: 0 0 0 3px rgba(11, 107, 203, 0.12);
     }
 
     .time-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
 
     .time-hour {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 800;
       color: var(--navy);
+      letter-spacing: -0.02em;
     }
 
     .seats-badge {
@@ -301,13 +371,13 @@
     }
 
     .seats-badge.low {
-      background: var(--warn-bg);
-      color: var(--warn-text);
+      background: var(--amber-soft);
+      color: var(--amber);
     }
 
     .mini-bar {
       height: 6px;
-      background: #e5edf4;
+      background: #e4ecf4;
       border-radius: 999px;
       overflow: hidden;
     }
@@ -319,21 +389,127 @@
       transition: width 0.25s ease;
     }
 
+    /* SEAT MAP */
+    .seat-toggle {
+      width: 100%;
+      margin-top: 12px;
+      border: 1px dashed var(--ocean);
+      background: var(--surface-soft);
+      color: var(--ocean);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cabin-wrap {
+      margin-top: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 10px;
+    }
+
+    .cabin-bow {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .seat-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .seat-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .seat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 28px) 18px repeat(3, 28px);
+      gap: 5px;
+      align-items: center;
+    }
+
+    .aisle {
+      text-align: center;
+      font-size: 10px;
+      color: #9bb0c6;
+      font-weight: 700;
+    }
+
+    .seat {
+      width: 28px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid #c9d8e8;
+      background: #fff;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    .seat:hover:not(:disabled) { transform: scale(1.08); border-color: var(--ocean); }
+    .seat.occupied { background: #dce5ef; border-color: #cbd7e4; color: #8da0b5; cursor: not-allowed; }
+    .seat.free-quota { background: #d5f5f2; border-color: #99e2d8; color: #0f766e; }
+    .seat.selected { background: var(--ocean); border-color: var(--navy); color: #fff; transform: scale(1.06); }
+
+    /* FORM */
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
-    @media (max-width: 480px) {
+    @media (max-width: 460px) {
       .form-grid { grid-template-columns: 1fr; }
     }
 
     label {
       display: block;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
-      margin: 10px 0 5px;
+      margin: 12px 0 5px;
       color: var(--navy);
     }
 
@@ -341,8 +517,9 @@
       width: 100%;
       padding: 11px 12px;
       border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 15px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 14.5px;
       background: #fff;
       color: var(--text);
       outline: none;
@@ -350,7 +527,7 @@
 
     input:focus, select:focus {
       border-color: var(--ocean);
-      box-shadow: 0 0 0 3px rgba(14, 107, 168, 0.12);
+      box-shadow: 0 0 0 3px rgba(11, 107, 203, 0.12);
     }
 
     .qty-control {
@@ -358,8 +535,8 @@
       align-items: center;
       justify-content: space-between;
       border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 5px 8px;
+      border-radius: 11px;
+      padding: 5px 7px;
       background: #fff;
     }
 
@@ -368,34 +545,29 @@
       height: 34px;
       border: 0;
       border-radius: 8px;
-      background: #eef4f9;
+      background: var(--surface-soft);
       color: var(--navy);
       font-size: 18px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
     }
 
-    .qty-btn:hover { background: #dce8f3; }
-
-    .qty-val {
-      font-size: 15px;
-      font-weight: 700;
-    }
+    .qty-val { font-size: 14px; font-weight: 700; }
 
     .summary-box {
       background: var(--surface-soft);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 12px 14px;
       margin: 14px 0;
-      font-size: 13.5px;
+      font-size: 13px;
     }
 
     .summary-row {
       display: flex;
       justify-content: space-between;
-      padding: 5px 0;
       gap: 10px;
+      padding: 4px 0;
     }
 
     .summary-row.total {
@@ -408,41 +580,45 @@
     }
 
     .policy-box {
-      background: var(--warn-bg);
-      color: var(--warn-text);
-      border: 1px solid #f7dfb2;
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid #f7d89c;
       border-radius: 12px;
-      padding: 11px 13px;
-      font-size: 13px;
+      padding: 10px 12px;
+      font-size: 12.5px;
       margin-bottom: 14px;
     }
 
+    /* BUTTONS */
     .btn {
       width: 100%;
       border: 0;
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 13px 16px;
-      font-size: 15px;
+      font-family: inherit;
+      font-size: 14.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, filter 0.15s ease;
     }
+
+    .btn:active { transform: scale(0.985); }
 
     .btn-primary {
       background: linear-gradient(135deg, var(--ocean), var(--navy));
       color: #fff;
-      box-shadow: 0 6px 16px rgba(14, 107, 168, 0.25);
+      box-shadow: 0 8px 20px rgba(11, 107, 203, 0.28);
     }
-
-    .btn-primary:hover { filter: brightness(1.06); }
 
     .btn-teal {
       background: linear-gradient(135deg, var(--teal), #0f766e);
       color: #fff;
-      box-shadow: 0 6px 16px rgba(13, 148, 136, 0.24);
+      box-shadow: 0 8px 20px rgba(13, 148, 136, 0.26);
     }
-
-    .btn-teal:hover { filter: brightness(1.06); }
 
     .btn-outline {
       background: #fff;
@@ -450,7 +626,10 @@
       border: 1.5px solid var(--border);
     }
 
-    .btn-outline:hover { background: var(--surface-soft); }
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
 
     .btn-row {
       display: grid;
@@ -459,86 +638,171 @@
       margin-top: 10px;
     }
 
-    .pix-panel {
-      text-align: center;
-    }
+    /* PIX SCREEN */
+    .pix-card { text-align: center; }
 
-    .pix-badge {
+    .pulse-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       background: var(--teal-soft);
       color: var(--teal);
       font-size: 12px;
       font-weight: 700;
-      padding: 5px 12px;
+      padding: 6px 12px;
       border-radius: 999px;
       margin-bottom: 10px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--teal);
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.35); }
     }
 
     .qr-frame {
       display: inline-block;
       background: #fff;
       padding: 14px;
-      border-radius: 16px;
+      border-radius: 18px;
       border: 2px solid var(--border);
-      box-shadow: 0 6px 20px rgba(11, 37, 69, 0.07);
+      box-shadow: var(--shadow-md);
       margin: 10px 0 12px;
     }
 
-    .pix-code-box {
+    .pix-price {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .pix-code {
       background: var(--surface-soft);
-      border: 1px dashed var(--ocean);
-      border-radius: 10px;
+      border: 1.5px dashed var(--ocean);
+      border-radius: 12px;
       padding: 10px 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11.5px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
       color: var(--navy);
       word-break: break-all;
       text-align: left;
       margin-bottom: 12px;
     }
 
-    .ticket-card {
-      background: linear-gradient(180deg, #ffffff 0%, #f5faff 100%);
-      border: 2px solid var(--ocean);
-      border-radius: 16px;
+    /* BOARDING PASS */
+    .boarding-pass {
+      background: #fff;
+      border-radius: 20px;
       overflow: hidden;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
     }
 
-    .ticket-banner {
-      background: linear-gradient(135deg, var(--navy), var(--ocean));
+    .bp-top {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--ocean) 100%);
       color: #fff;
-      padding: 14px 16px;
+      padding: 16px 18px;
+    }
+
+    .bp-route-row {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
+      margin-top: 8px;
     }
 
-    .ticket-body {
-      padding: 16px;
+    .bp-port strong {
+      display: block;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
     }
 
-    .ticket-qr-row {
+    .bp-port span {
+      font-size: 11.5px;
+      opacity: 0.82;
+    }
+
+    .bp-arrow {
+      font-size: 18px;
+      opacity: 0.8;
+    }
+
+    .bp-tear {
+      position: relative;
+      height: 22px;
+      background: #fff;
       display: flex;
-      gap: 16px;
       align-items: center;
-      flex-wrap: wrap;
-      justify-content: center;
+    }
+
+    .bp-tear::before, .bp-tear::after {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--bg);
+      top: 0;
+    }
+
+    .bp-tear::before { left: -11px; }
+    .bp-tear::after { right: -11px; }
+
+    .bp-tear-line {
+      width: 100%;
+      border-top: 2px dashed var(--border);
+      margin: 0 18px;
+    }
+
+    .bp-body {
+      padding: 6px 18px 18px;
+    }
+
+    .bp-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .bp-field span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .bp-field strong {
+      font-size: 14px;
+      color: var(--navy);
+    }
+
+    .bp-qr-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
       margin-bottom: 12px;
     }
 
-    .ticket-meta {
-      flex: 1;
-      min-width: 210px;
-      font-size: 13.5px;
-    }
-
-    .ticket-meta div { margin-bottom: 5px; }
-
+    /* OPERATOR KPI */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -546,21 +810,79 @@
     .kpi {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 14px;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-sm);
+      border-top: 3px solid var(--ocean);
     }
 
+    .kpi.emerald { border-top-color: var(--teal); }
+    .kpi.amber { border-top-color: #d97706; }
+    .kpi.navy { border-top-color: var(--navy); }
+
     .kpi-label {
-      font-size: 12px;
+      font-size: 11.5px;
+      font-weight: 600;
       color: var(--muted);
       margin-bottom: 4px;
     }
 
     .kpi-value {
-      font-size: 21px;
+      font-size: 20px;
       font-weight: 800;
       color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--navy);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chip-btn.primary {
+      background: var(--ocean-soft);
+      border-color: #b7d7f7;
+      color: var(--ocean);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 10px 0 12px;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
     }
 
     .booking-item {
@@ -577,7 +899,7 @@
       gap: 8px;
     }
 
-    .pill {
+    .status-pill {
       font-size: 11px;
       font-weight: 700;
       padding: 3px 9px;
@@ -585,75 +907,101 @@
       white-space: nowrap;
     }
 
-    .st-confirmado { background: #e6f2ff; color: var(--ocean-dark); }
-    .st-embarcado { background: var(--success-bg); color: var(--success-text); }
-    .st-cancelado { background: var(--danger-bg); color: var(--danger-text); }
+    .st-confirmado { background: var(--ocean-soft); color: var(--ocean); }
+    .st-embarcado { background: var(--success-soft); color: var(--success); }
+    .st-cancelado { background: var(--danger-soft); color: var(--danger); }
 
     .small-actions {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       margin-top: 8px;
       flex-wrap: wrap;
     }
 
     .btn-xs {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
+      border: 0;
       padding: 6px 10px;
       border-radius: 8px;
-      font-size: 12px;
+      font-family: inherit;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .btn-xs.ok { background: var(--success-bg); color: var(--success-text); border-color: transparent; }
-    .btn-xs.cancel { background: var(--danger-bg); color: var(--danger-text); border-color: transparent; }
+    .btn-xs.ok { background: var(--success-soft); color: var(--success); }
+    .btn-xs.cancel { background: var(--danger-soft); color: var(--danger); }
 
     .toast {
       position: fixed;
-      bottom: 18px;
+      bottom: 20px;
       left: 50%;
-      transform: translateX(-50%);
+      transform: translateX(-50%) translateY(10px);
       background: var(--navy);
       color: #fff;
       padding: 10px 16px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.2);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
       z-index: 99;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease;
+      transition: all 0.22s ease;
+      max-width: 90vw;
+      text-align: center;
     }
 
-    .toast.show { opacity: 1; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .hidden { display: none; }
-    .muted { color: var(--muted); font-size: 12.5px; }
+    .muted { color: var(--muted); font-size: 12px; }
   </style>
 </head>
 <body>
   <header class="hero">
     <div class="hero-inner">
-      <div class="demo-pill">Protótipo interativo · Somente passageiro a pé</div>
-      <h1>Expresso Icoaraci–Marajó</h1>
-      <p>Compra rápida de passagens com pagamento Pix no ato e bilhete digital com QR Code.</p>
-      <div class="hero-tags">
-        <span class="hero-tag">81 lugares por saída</span>
-        <span class="hero-tag">Gratuidade disponível</span>
-        <span class="hero-tag">Cancelamento até 24h antes</span>
+      <div class="hero-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 20c2 0 3-1 5-1s3 1 5 1 3-1 5-1 3 1 5 1" />
+              <path d="M4 16l2-7h12l2 7" />
+              <path d="M9 9V5h6v4" />
+            </svg>
+          </div>
+          <div>
+            <h1>Expresso Icoaraci–Marajó</h1>
+            <div class="brand-sub">Passagens online · Somente passageiro a pé</div>
+          </div>
+        </div>
+        <span class="demo-chip">Protótipo</span>
+      </div>
+
+      <div class="hero-meta">
+        <span class="hero-pill">81 lugares/saída</span>
+        <span class="hero-pill">Gratuidade</span>
+        <span class="hero-pill">Pix no ato</span>
+        <span class="hero-pill">Cancelamento até 24h</span>
       </div>
     </div>
+
+    <svg class="hero-wave" viewBox="0 0 1440 50" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,25 C360,55 1080,-5 1440,25 L1440,50 L0,50 Z" fill="#edf2f7" />
+    </svg>
   </header>
 
   <main class="container">
     <div class="mode-switch">
-      <button class="mode-btn active" id="tab-passageiro" onclick="setMode('passageiro')">Passageiro</button>
-      <button class="mode-btn" id="tab-operador" onclick="setMode('operador')">Painel do operador</button>
+      <button class="mode-btn active" id="tab-passageiro" type="button" onclick="setMode('passageiro')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>
+        Passageiro
+      </button>
+      <button class="mode-btn" id="tab-operador" type="button" onclick="setMode('operador')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+        Operador
+      </button>
     </div>
 
-    <!-- VISÃO DO PASSAGEIRO -->
+    <!-- PASSAGEIRO -->
     <section id="view-passageiro">
       <div class="stepper">
         <div class="step-item active" id="st-1"><span class="step-num">1</span>Viagem</div>
@@ -661,30 +1009,60 @@
         <div class="step-item" id="st-3"><span class="step-num">3</span>Bilhete</div>
       </div>
 
-      <!-- ETAPA 1: ESCOLHA E RESERVA -->
+      <!-- ETAPA 1 -->
       <div id="step-select">
         <div class="card">
-          <div class="card-title">1. Escolha o trecho, data e horário</div>
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Escolha a travessia</h2>
+              <p class="card-sub">Terminal Hidroviário de Icoaraci ↔ Ilha do Marajó</p>
+            </div>
+          </div>
+
           <div class="route-grid">
-            <button class="choice-card active" id="route-ida" onclick="setRoute('ida')">
+            <button class="choice-card active" id="route-ida" type="button" onclick="setRoute('ida')">
+              <span class="route-code">ICO → MRJ</span>
               <strong>Icoaraci → Marajó</strong>
-              <span>Terminal Hidroviário</span>
+              <span class="sub">Saída do terminal</span>
             </button>
-            <button class="choice-card" id="route-volta" onclick="setRoute('volta')">
+            <button class="choice-card" id="route-volta" type="button" onclick="setRoute('volta')">
+              <span class="route-code">MRJ → ICO</span>
               <strong>Marajó → Icoaraci</strong>
-              <span>Retorno expresso</span>
+              <span class="sub">Retorno expresso</span>
             </button>
           </div>
 
           <label for="trip-date">Data da viagem</label>
           <input id="trip-date" type="date" onchange="renderSummary()" />
 
-          <label>Horários disponíveis (capacidade de 81 passageiros)</label>
+          <label>Horários disponíveis (81 lugares por barco)</label>
           <div class="times-grid" id="times-grid"></div>
+
+          <button class="seat-toggle" type="button" onclick="toggleSeatMap()">
+            <span id="seat-toggle-label">Ver mapa visual dos 81 assentos</span>
+            <span id="seat-toggle-arrow">▾</span>
+          </button>
+
+          <div id="seat-map-panel" class="cabin-wrap hidden">
+            <div class="cabin-bow">▲ Proa da embarcação (81 assentos) ▲</div>
+            <div class="seat-legend">
+              <span class="legend-item"><span class="legend-dot" style="background:#fff;border:1px solid #c9d8e8;"></span>Livre</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#0b6bcb;"></span>Selecionado</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#d5f5f2;border:1px solid #99e2d8;"></span>Gratuidade</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#dce5ef;"></span>Ocupado</span>
+            </div>
+            <div class="seat-rows" id="seat-rows"></div>
+          </div>
         </div>
 
         <div class="card">
-          <div class="card-title">2. Dados da reserva</div>
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Dados da reserva</h2>
+              <p class="card-sub">Embarque exclusivo para passageiro a pé</p>
+            </div>
+          </div>
+
           <label for="passenger-name">Nome completo do passageiro</label>
           <input id="passenger-name" type="text" placeholder="Ex.: Ana Paula Souza" />
 
@@ -709,67 +1087,102 @@
           <div class="summary-box" id="order-summary"></div>
 
           <div class="policy-box">
-            <strong>Regras do expresso:</strong> embarque exclusivo para passageiro a pé (sem veículos). Cancelamento gratuito permitido até <strong>24 horas antes da saída</strong>. Gratuidade sujeita à apresentação de documento comprobatório no embarque.
+            <strong>Cancelamento até 24h antes:</strong> você pode cancelar sem custo até 24 horas antes da saída. Gratuidades exigem documento comprobatório no embarque.
           </div>
 
-          <button class="btn btn-primary" id="btn-go-pix" onclick="startCheckout()">Gerar QR Code Pix no ato</button>
+          <button class="btn btn-primary" id="btn-go-pix" type="button" onclick="startCheckout()">
+            Gerar QR Code Pix no ato
+          </button>
         </div>
       </div>
 
-      <!-- ETAPA 2: PIX QR CODE -->
+      <!-- ETAPA 2: PIX -->
       <div id="step-pix" class="hidden">
-        <div class="card pix-panel">
-          <div class="pix-badge">Pix instantâneo · Demonstração</div>
-          <h2 style="margin:0 0 6px; font-size:20px;">Escaneie o QR Code para pagar</h2>
-          <p class="muted" id="pix-subtitle" style="margin:0 0 10px;"></p>
+        <div class="card pix-card">
+          <div class="pulse-pill"><span class="pulse-dot"></span>Aguardando pagamento Pix (simulação)</div>
+          <h2 class="card-title" style="justify-content:center; margin-bottom:4px;">Escaneie o QR Code Pix</h2>
+          <p class="muted" id="pix-subtitle" style="margin:0 0 8px;"></p>
 
           <div class="qr-frame" id="pix-qr-box"></div>
 
-          <div style="font-size:24px; font-weight:800; color:var(--navy); margin-bottom:8px;" id="pix-amount"></div>
+          <div class="pix-price" id="pix-amount"></div>
 
-          <div class="pix-code-box" id="pix-copia-cola"></div>
+          <div class="pix-code" id="pix-copia-cola"></div>
 
-          <button class="btn btn-outline" type="button" onclick="copyPixCode()" style="margin-bottom:10px;">Copiar código Pix (demo)</button>
-          <button class="btn btn-teal" type="button" onclick="confirmPixPayment()">Simular pagamento aprovado</button>
-          <button class="btn btn-outline" type="button" onclick="backToStep1()" style="margin-top:10px;">Voltar e alterar dados</button>
+          <button class="btn btn-outline" id="btn-copy-pix" type="button" onclick="copyPixCode()" style="margin-bottom:10px;">
+            Copiar código Pix Copia e Cola
+          </button>
+          <button class="btn btn-teal" type="button" onclick="confirmPixPayment()">
+            Simular pagamento aprovado
+          </button>
+          <button class="btn btn-outline" type="button" onclick="backToStep1()" style="margin-top:10px;">
+            Voltar e alterar viagem
+          </button>
         </div>
       </div>
 
-      <!-- ETAPA 3: BILHETE EMITIDO -->
+      <!-- ETAPA 3: BILHETE -->
       <div id="step-ticket" class="hidden">
-        <div class="ticket-card" id="issued-ticket"></div>
+        <div id="issued-ticket"></div>
         <div class="btn-row">
-          <button class="btn btn-teal" type="button" onclick="showToast('Bilhete enviado no WhatsApp (simulação)')">Enviar no WhatsApp</button>
-          <button class="btn btn-outline" type="button" onclick="resetPassengerFlow()">Nova reserva</button>
+          <button class="btn btn-teal" type="button" onclick="showToast('Bilhete enviado no WhatsApp (simulação)!')">
+            Enviar no WhatsApp
+          </button>
+          <button class="btn btn-outline" type="button" onclick="resetPassengerFlow()">
+            Nova reserva
+          </button>
         </div>
+        <button class="btn btn-danger-soft" id="btn-cancel-issued" type="button" onclick="cancelLatestIssued()" style="margin-top:10px;">
+          Simular cancelamento (regra 24h)
+        </button>
       </div>
     </section>
 
-    <!-- PAINEL DO OPERADOR -->
+    <!-- OPERADOR -->
     <section id="view-operador" class="hidden">
       <div class="kpi-grid" id="operator-kpis"></div>
 
       <div class="card">
-        <div class="card-title">
-          <span>Ocupação das saídas (81 lugares)</span>
-          <button class="btn-xs" type="button" onclick="addCounterSale()">+1 venda balcão</button>
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Ocupação por saída</h2>
+            <p class="card-sub">Controle em tempo real dos 81 assentos</p>
+          </div>
+          <button class="chip-btn primary" type="button" onclick="addCounterSale()">+ Balcão</button>
         </div>
+
         <div class="route-grid">
-          <button class="choice-card active" id="op-route-ida" onclick="setRoute('ida')">
-            <strong>Icoaraci → Marajó</strong>
-            <span>Saídas de ida</span>
+          <button class="choice-card active" id="op-route-ida" type="button" onclick="setRoute('ida')">
+            <span class="route-code">ICO → MRJ</span>
+            <strong>Saídas de ida</strong>
           </button>
-          <button class="choice-card" id="op-route-volta" onclick="setRoute('volta')">
-            <strong>Marajó → Icoaraci</strong>
-            <span>Saídas de volta</span>
+          <button class="choice-card" id="op-route-volta" type="button" onclick="setRoute('volta')">
+            <span class="route-code">MRJ → ICO</span>
+            <strong>Saídas de volta</strong>
           </button>
         </div>
+
         <div id="operator-trips"></div>
       </div>
 
       <div class="card">
-        <div class="card-title">Lista de embarque e check-in</div>
-        <input id="search-booking" type="text" placeholder="Buscar por nome ou código (ex.: EXP-...)" oninput="renderOperator()" style="margin-bottom:12px;" />
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Lista de embarque</h2>
+            <p class="card-sub">Check-in por QR Code e cancelamentos</p>
+          </div>
+          <button class="chip-btn" type="button" onclick="exportManifestCsv()">Exportar CSV</button>
+        </div>
+
+        <input id="search-booking" type="text" placeholder="Buscar passageiro ou código (ex.: EXP-...)" oninput="renderOperator()" />
+
+        <div class="filter-row" id="op-filters">
+          <button class="filter-pill active" type="button" onclick="setOpFilter('todos')">Todos</button>
+          <button class="filter-pill" type="button" onclick="setOpFilter('confirmado')">Confirmados</button>
+          <button class="filter-pill" type="button" onclick="setOpFilter('embarcado')">Embarcados</button>
+          <button class="filter-pill" type="button" onclick="setOpFilter('cancelado')">Cancelados</button>
+        </div>
+
         <div id="operator-bookings"></div>
       </div>
     </section>
@@ -786,7 +1199,11 @@
     let currentRoute = 'ida';
     let selectedTripId = 'ida-1000';
     let qty = 1;
+    let selectedSeats = [];
+    let seatMapOpen = false;
     let pendingOrder = null;
+    let lastIssuedCode = null;
+    let opFilter = 'todos';
 
     const trips = [
       { id: 'ida-0630', time: '06:30', route: 'ida', paid: 54, free: 4 },
@@ -800,11 +1217,10 @@
     ];
 
     const bookings = [
-      { code: 'EXP-0630-058', tripId: 'ida-0630', routeLabel: 'Icoaraci → Marajó', date: '2026-12-27', time: '06:30', name: 'Carlos Alberto (exemplo)', type: 'inteira', qty: 1, total: 45, status: 'embarcado' },
-      { code: 'EXP-1000-040', tripId: 'ida-1000', routeLabel: 'Icoaraci → Marajó', date: '2026-12-27', time: '10:00', name: 'Maria de Nazaré (exemplo)', type: 'gratuidade', qty: 1, total: 0, status: 'confirmado' }
+      { code: 'EXP-0630-058', tripId: 'ida-0630', routeLabel: 'Icoaraci → Marajó', date: '2026-12-27', time: '06:30', name: 'Carlos Alberto (exemplo)', type: 'inteira', qty: 1, seats: ['58'], total: 45, status: 'embarcado' },
+      { code: 'EXP-1000-040', tripId: 'ida-1000', routeLabel: 'Icoaraci → Marajó', date: '2026-12-27', time: '10:00', name: 'Maria de Nazaré (exemplo)', type: 'gratuidade', qty: 1, seats: ['02'], total: 0, status: 'confirmado' }
     ];
 
-    // Define data padrão para amanhã
     (function initDate() {
       const d = new Date();
       d.setDate(d.getDate() + 1);
@@ -817,8 +1233,8 @@
 
     function formatDateBR(iso) {
       if (!iso) return '';
-      const parts = iso.split('-');
-      return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
+      const p = iso.split('-');
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
     }
 
     function showToast(msg) {
@@ -829,7 +1245,6 @@
       el._timer = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
-    // Gera um SVG de QR Code visualmente fiel e determinístico para qualquer texto
     function buildQrSvg(seedText, size, accentColor) {
       const cells = 21;
       const cellSize = size / cells;
@@ -840,25 +1255,21 @@
       }
 
       function isFinder(r, c) {
-        const topLeft = r < 7 && c < 7;
-        const topRight = r < 7 && c >= cells - 7;
-        const bottomLeft = r >= cells - 7 && c < 7;
-        return topLeft || topRight || bottomLeft;
+        return (r < 7 && c < 7) || (r < 7 && c >= cells - 7) || (r >= cells - 7 && c < 7);
       }
 
       function finderFilled(r, c) {
         const lr = r >= cells - 7 ? r - (cells - 7) : r;
         const lc = c >= cells - 7 ? c - (cells - 7) : c;
         if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return true;
-        if (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4) return true;
-        return false;
+        return lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4;
       }
 
       let rects = `<rect width="${size}" height="${size}" fill="#ffffff"/>`;
       for (let r = 0; r < cells; r++) {
         for (let c = 0; c < cells; c++) {
           let fill = false;
-          let color = '#0b2545';
+          let color = '#071e3d';
           if (isFinder(r, c)) {
             fill = finderFilled(r, c);
             if (r >= 2 && r <= 4 && c >= 2 && c <= 4) color = accentColor;
@@ -868,11 +1279,11 @@
             if ((r + c) % 5 === 0) color = accentColor;
           }
           if (fill) {
-            rects += `<rect x="${(c * cellSize).toFixed(2)}" y="${(r * cellSize).toFixed(2)}" width="${(cellSize + 0.3).toFixed(2)}" height="${(cellSize + 0.3).toFixed(2)}" fill="${color}"/>`;
+            rects += `<rect x="${(c * cellSize).toFixed(2)}" y="${(r * cellSize).toFixed(2)}" width="${(cellSize + 0.35).toFixed(2)}" height="${(cellSize + 0.35).toFixed(2)}" rx="1" fill="${color}"/>`;
           }
         }
       }
-      return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR Code demonstrativo">${rects}</svg>`;
+      return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR Code">${rects}</svg>`;
     }
 
     function setMode(mode) {
@@ -888,7 +1299,6 @@
       document.getElementById('step-select').classList.toggle('hidden', step !== 1);
       document.getElementById('step-pix').classList.toggle('hidden', step !== 2);
       document.getElementById('step-ticket').classList.toggle('hidden', step !== 3);
-
       [1, 2, 3].forEach(n => {
         const el = document.getElementById('st-' + n);
         el.classList.remove('active', 'done');
@@ -901,6 +1311,7 @@
       currentRoute = route;
       const first = trips.find(t => t.route === route);
       if (first) selectedTripId = first.id;
+      selectedSeats = [];
       ['route-ida', 'op-route-ida'].forEach(id => document.getElementById(id).classList.toggle('active', route === 'ida'));
       ['route-volta', 'op-route-volta'].forEach(id => document.getElementById(id).classList.toggle('active', route === 'volta'));
       renderAll();
@@ -908,18 +1319,81 @@
 
     function selectTrip(id) {
       selectedTripId = id;
+      selectedSeats = [];
       renderAll();
-    }
-
-    function changeQty(delta) {
-      qty = Math.max(1, Math.min(6, qty + delta));
-      document.getElementById('qty-display').textContent = qty === 1 ? '1 passageiro' : `${qty} passageiros`;
-      renderSummary();
     }
 
     function getActiveTrip() {
       const list = trips.filter(t => t.route === currentRoute);
       return list.find(t => t.id === selectedTripId) || list[0];
+    }
+
+    function changeQty(delta) {
+      qty = Math.max(1, Math.min(6, qty + delta));
+      if (selectedSeats.length > qty) selectedSeats = selectedSeats.slice(0, qty);
+      document.getElementById('qty-display').textContent = qty === 1 ? '1 passageiro' : `${qty} passageiros`;
+      renderSeatMap();
+      renderSummary();
+    }
+
+    function toggleSeatMap() {
+      seatMapOpen = !seatMapOpen;
+      document.getElementById('seat-map-panel').classList.toggle('hidden', !seatMapOpen);
+      document.getElementById('seat-toggle-arrow').textContent = seatMapOpen ? '▴' : '▾';
+      if (seatMapOpen) renderSeatMap();
+    }
+
+    function toggleSeat(numStr) {
+      const idx = selectedSeats.indexOf(numStr);
+      if (idx >= 0) {
+        selectedSeats.splice(idx, 1);
+      } else {
+        if (selectedSeats.length >= qty) {
+          selectedSeats.shift();
+        }
+        selectedSeats.push(numStr);
+      }
+      renderSeatMap();
+      renderSummary();
+    }
+
+    function renderSeatMap() {
+      if (!seatMapOpen) return;
+      const t = getActiveTrip();
+      const occupiedCount = t.paid + t.free;
+      const rowsEl = document.getElementById('seat-rows');
+      let html = '';
+      let seatNum = 1;
+      const totalRows = 14; // 13 rows x 6 + 3 seats in last row = 81
+
+      for (let r = 1; r <= totalRows; r++) {
+        html += '<div class="seat-row">';
+        for (let side = 0; side < 2; side++) {
+          for (let c = 0; c < 3; c++) {
+            if (seatNum > CAPACITY) {
+              html += '<span></span>';
+            } else {
+              const numStr = String(seatNum).padStart(2, '0');
+              const isFreeArea = seatNum <= FREE_QUOTA;
+              const isOccupied = seatNum <= t.free || (seatNum > FREE_QUOTA && seatNum <= FREE_QUOTA + t.paid);
+              const isSelected = selectedSeats.includes(numStr);
+              let cls = 'seat';
+              if (isOccupied) cls += ' occupied';
+              else if (isSelected) cls += ' selected';
+              else if (isFreeArea) cls += ' free-quota';
+              html += `<button class="${cls}" type="button" ${isOccupied ? 'disabled' : `onclick="toggleSeat('${numStr}')"`}>${numStr}</button>`;
+              seatNum++;
+            }
+          }
+          if (side === 0) html += `<span class="aisle">${r}</span>`;
+        }
+        html += '</div>';
+      }
+      rowsEl.innerHTML = html;
+      document.getElementById('seat-toggle-label').textContent =
+        selectedSeats.length > 0
+          ? `Assentos escolhidos: ${selectedSeats.join(', ')} (alterar)`
+          : 'Ver mapa visual dos 81 assentos';
     }
 
     function renderTimes() {
@@ -937,7 +1411,7 @@
               <span class="seats-badge ${left <= 12 ? 'low' : ''}">${left} livres</span>
             </div>
             <div class="mini-bar"><div class="mini-fill" style="width:${pct}%"></div></div>
-            <div class="muted" style="margin-top:5px;">${used}/${CAPACITY} ocupados · ${Math.max(0, FREE_QUOTA - t.free)} grat. livres</div>
+            <div class="muted" style="margin-top:5px;">${used}/${CAPACITY} · ${Math.max(0, FREE_QUOTA - t.free)} grat. livres</div>
           </button>
         `;
       }).join('');
@@ -945,18 +1419,18 @@
 
     function renderSummary() {
       const t = getActiveTrip();
-      const used = t.paid + t.free;
-      const left = CAPACITY - used;
+      const left = CAPACITY - (t.paid + t.free);
       const freeLeft = Math.max(0, FREE_QUOTA - t.free);
       const type = document.getElementById('ticket-type').value;
       const total = type === 'gratuidade' ? 0 : qty * FARE;
       const dateStr = formatDateBR(document.getElementById('trip-date').value);
       const routeLabel = currentRoute === 'ida' ? 'Icoaraci → Marajó' : 'Marajó → Icoaraci';
+      const seatsLabel = selectedSeats.length > 0 ? selectedSeats.join(', ') : 'Automático no embarque';
 
       document.getElementById('order-summary').innerHTML = `
-        <div class="summary-row"><span>Viagem</span><strong>${routeLabel} · ${dateStr} às ${t.time}</strong></div>
-        <div class="summary-row"><span>Vagas disponíveis</span><strong>${left} de ${CAPACITY} (gratuidades: ${freeLeft})</strong></div>
-        <div class="summary-row"><span>Passagem</span><strong>${qty}x ${type === 'gratuidade' ? 'Gratuidade' : 'Inteira'}</strong></div>
+        <div class="summary-row"><span>Travessia</span><strong>${routeLabel} · ${dateStr} (${t.time})</strong></div>
+        <div class="summary-row"><span>Vagas / Gratuidade</span><strong>${left} livres · ${freeLeft} grat.</strong></div>
+        <div class="summary-row"><span>Assento(s)</span><strong>${seatsLabel}</strong></div>
         <div class="summary-row total"><span>Total no ato</span><span>${type === 'gratuidade' ? 'R$ 0,00' : brl(total)}</span></div>
       `;
 
@@ -975,7 +1449,7 @@
       const dateIso = document.getElementById('trip-date').value;
 
       if (qty > left) {
-        showToast(`Restam apenas ${left} vagas nesta saída.`);
+        showToast(`Restam apenas ${left} lugares nesta saída.`);
         return;
       }
       if (type === 'gratuidade' && qty > freeLeft) {
@@ -987,16 +1461,21 @@
       const total = type === 'gratuidade' ? 0 : qty * FARE;
       const seq = String(t.paid + t.free + qty).padStart(3, '0');
       const code = `EXP-${t.time.replace(':', '')}-${seq}`;
+      const assignedSeats = selectedSeats.length === qty
+        ? [...selectedSeats]
+        : Array.from({ length: qty }, (_, i) => String(Math.min(CAPACITY, t.paid + t.free + i + 1)).padStart(2, '0'));
 
       pendingOrder = {
         code,
         tripId: t.id,
+        route: currentRoute,
         routeLabel,
         date: dateIso,
         time: t.time,
         name,
         type,
         qty,
+        seats: assignedSeats,
         total,
         pixPayload: `00020126480014BR.GOV.BCB.PIX0126demo@expressomarajo.local5204000053039865405${total.toFixed(2)}5802BR5921EXPRESSO MARAJO DEMO6005BELEM62150511${code}6304DEMO`
       };
@@ -1006,25 +1485,25 @@
         return;
       }
 
-      // Mostra etapa 2 com QR Code Pix gerado na hora
       document.getElementById('pix-subtitle').textContent = `${name} · ${routeLabel} (${formatDateBR(dateIso)} às ${t.time})`;
       document.getElementById('pix-amount').textContent = brl(total);
-      document.getElementById('pix-qr-box').innerHTML = buildQrSvg(pendingOrder.pixPayload, 190, '#0d9488');
+      document.getElementById('pix-qr-box').innerHTML = buildQrSvg(pendingOrder.pixPayload, 196, '#0d9488');
       document.getElementById('pix-copia-cola').textContent = pendingOrder.pixPayload;
+      document.getElementById('btn-copy-pix').textContent = 'Copiar código Pix Copia e Cola';
       setStepUI(2);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function copyPixCode() {
       if (!pendingOrder) return;
+      const done = () => {
+        document.getElementById('btn-copy-pix').textContent = 'Código Pix copiado ✓';
+        showToast('Código Pix (demo) copiado!');
+      };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(pendingOrder.pixPayload).then(() => {
-          showToast('Código Pix (demo) copiado!');
-        }).catch(() => {
-          showToast('Código Pix pronto para copiar.');
-        });
+        navigator.clipboard.writeText(pendingOrder.pixPayload).then(done).catch(done);
       } else {
-        showToast('Código Pix pronto para copiar.');
+        done();
       }
     }
 
@@ -1041,47 +1520,69 @@
       }
       const created = { ...order, status: 'confirmado' };
       bookings.unshift(created);
+      lastIssuedCode = created.code;
       pendingOrder = null;
 
+      const fromCode = order.route === 'ida' ? 'ICO' : 'MRJ';
+      const toCode = order.route === 'ida' ? 'MRJ' : 'ICO';
+      const fromName = order.route === 'ida' ? 'Icoaraci (Belém)' : 'Ilha do Marajó';
+      const toName = order.route === 'ida' ? 'Ilha do Marajó' : 'Icoaraci (Belém)';
+
       document.getElementById('issued-ticket').innerHTML = `
-        <div class="ticket-banner">
-          <div>
-            <div style="font-size:12px; opacity:0.85;">Bilhete digital confirmado</div>
-            <strong style="font-size:17px;">${created.routeLabel}</strong>
-          </div>
-          <div style="font-family:ui-monospace,monospace; font-weight:800; font-size:15px;">${created.code}</div>
-        </div>
-        <div class="ticket-body">
-          <div class="ticket-qr-row">
-            <div class="qr-frame" style="margin:0; padding:10px;">
-              ${buildQrSvg(created.code + '|' + created.name, 130, '#0e6ba8')}
+        <div class="boarding-pass">
+          <div class="bp-top">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+              <span style="opacity:0.85; font-weight:600;">CARTÃO DE EMBARQUE DIGITAL</span>
+              <span style="font-family:'JetBrains Mono',monospace; font-weight:700;">${created.code}</span>
             </div>
-            <div class="ticket-meta">
-              <div><strong>Passageiro:</strong> ${created.name}</div>
-              <div><strong>Data e saída:</strong> ${formatDateBR(created.date)} às ${created.time}</div>
-              <div><strong>Tarifa:</strong> ${created.qty}x ${created.type === 'gratuidade' ? 'Gratuidade (comprovar no embarque)' : 'Inteira · ' + brl(created.total) + ' (Pix pago)'}</div>
-              <div><strong>Embarque:</strong> Passageiro a pé · Apresentar este QR Code</div>
+            <div class="bp-route-row">
+              <div class="bp-port"><strong>${fromCode}</strong><span>${fromName}</span></div>
+              <div class="bp-arrow">━━▶</div>
+              <div class="bp-port" style="text-align:right;"><strong>${toCode}</strong><span>${toName}</span></div>
             </div>
           </div>
-          <div class="policy-box" style="margin:0;">
-            Cancelamento gratuito disponível até <strong>24 horas antes da saída</strong>.
+          <div class="bp-tear"><div class="bp-tear-line"></div></div>
+          <div class="bp-body">
+            <div class="bp-grid">
+              <div class="bp-field"><span>Passageiro</span><strong>${created.name}</strong></div>
+              <div class="bp-field"><span>Data e saída</span><strong>${formatDateBR(created.date)} · ${created.time}</strong></div>
+              <div class="bp-field"><span>Assento(s)</span><strong>${created.seats.join(', ')} (a pé)</strong></div>
+              <div class="bp-field"><span>Tarifa</span><strong>${created.type === 'gratuidade' ? 'Gratuidade (isento)' : brl(created.total) + ' · Pix pago'}</strong></div>
+            </div>
+            <div class="bp-qr-area">
+              <div style="background:#fff; padding:8px; border-radius:10px; border:1px solid var(--border); flex-shrink:0;">
+                ${buildQrSvg(created.code + '|' + created.name, 108, '#0b6bcb')}
+              </div>
+              <div style="font-size:12.5px; color:var(--muted);">
+                <strong style="color:var(--navy); display:block; margin-bottom:4px;">Apresente no embarque</strong>
+                QR Code de uso único validado pelo atendente. Cancelamento gratuito permitido até 24h antes da saída.
+              </div>
+            </div>
           </div>
         </div>
       `;
 
+      document.getElementById('btn-cancel-issued').classList.remove('hidden');
       setStepUI(3);
       renderAll();
-      showToast('Reserva confirmada e vaga baixada!');
+      showToast('Bilhete emitido e vaga baixada!');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function backToStep1() {
-      setStepUI(1);
+    function cancelLatestIssued() {
+      const idx = bookings.findIndex(b => b.code === lastIssuedCode);
+      if (idx >= 0 && bookings[idx].status !== 'cancelado') {
+        cancelBooking(idx);
+        document.getElementById('btn-cancel-issued').classList.add('hidden');
+      }
     }
+
+    function backToStep1() { setStepUI(1); }
 
     function resetPassengerFlow() {
       document.getElementById('passenger-name').value = '';
       qty = 1;
+      selectedSeats = [];
       document.getElementById('qty-display').textContent = '1 passageiro';
       setStepUI(1);
       renderAll();
@@ -1089,29 +1590,65 @@
 
     function addCounterSale() {
       const t = getActiveTrip();
-      const left = CAPACITY - (t.paid + t.free);
-      if (left <= 0) {
+      if (CAPACITY - (t.paid + t.free) <= 0) {
         showToast('Saída lotada (81/81).');
         return;
       }
       t.paid += 1;
-      const seq = String(t.paid + t.free).padStart(3, '0');
-      const code = `BAL-${t.time.replace(':', '')}-${seq}`;
-      const routeLabel = currentRoute === 'ida' ? 'Icoaraci → Marajó' : 'Marajó → Icoaraci';
+      const seatStr = String(t.paid + t.free).padStart(2, '0');
+      const code = `BAL-${t.time.replace(':', '')}-${seatStr}`;
       bookings.unshift({
         code,
         tripId: t.id,
-        routeLabel,
+        routeLabel: currentRoute === 'ida' ? 'Icoaraci → Marajó' : 'Marajó → Icoaraci',
         date: document.getElementById('trip-date').value,
         time: t.time,
         name: 'Venda presencial (balcão)',
         type: 'inteira',
         qty: 1,
+        seats: [seatStr],
         total: FARE,
         status: 'confirmado'
       });
       renderAll();
-      showToast(`Venda de balcão registrada na saída ${t.time}.`);
+      showToast(`Venda de balcão registrada (${t.time}, assento ${seatStr}).`);
+    }
+
+    function setOpFilter(next) {
+      opFilter = next;
+      const buttons = document.querySelectorAll('#op-filters .filter-pill');
+      const order = ['todos', 'confirmado', 'embarcado', 'cancelado'];
+      buttons.forEach((btn, i) => btn.classList.toggle('active', order[i] === next));
+      renderOperator();
+    }
+
+    function exportManifestCsv() {
+      const header = ['Codigo', 'Passageiro', 'Trecho', 'Data', 'Horario', 'Tipo', 'Qtd', 'Assentos', 'Valor_BRL', 'Status'];
+      const lines = [header.join(';')];
+      bookings.forEach(b => {
+        lines.push([
+          b.code,
+          `"${b.name.replace(/"/g, '""')}"`,
+          b.routeLabel,
+          b.date,
+          b.time,
+          b.type,
+          b.qty,
+          b.seats.join('-'),
+          b.total.toFixed(2),
+          b.status
+        ].join(';'));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'lista-embarque-expresso-marajo.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Lista de embarque exportada em CSV!');
     }
 
     function renderOperator() {
@@ -1121,10 +1658,26 @@
       const totalLeft = list.reduce((acc, t) => acc + (CAPACITY - (t.paid + t.free)), 0);
 
       document.getElementById('operator-kpis').innerHTML = `
-        <div class="kpi"><div class="kpi-label">Receita estimada (${currentRoute === 'ida' ? 'Ida' : 'Volta'})</div><div class="kpi-value">${brl(totalPaid * FARE)}</div></div>
-        <div class="kpi"><div class="kpi-label">Pagantes / Gratuidades</div><div class="kpi-value">${totalPaid} / ${totalFree}</div></div>
-        <div class="kpi"><div class="kpi-label">Vagas livres somadas</div><div class="kpi-value">${totalLeft}</div></div>
-        <div class="kpi"><div class="kpi-label">Capacidade por saída</div><div class="kpi-value">${CAPACITY} lugares</div></div>
+        <div class="kpi emerald">
+          <div class="kpi-label">Receita estimada (${currentRoute === 'ida' ? 'Ida' : 'Volta'})</div>
+          <div class="kpi-value">${brl(totalPaid * FARE)}</div>
+          <div class="kpi-sub">${totalPaid} passagens pagas</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Pagantes / Gratuidade</div>
+          <div class="kpi-value">${totalPaid} / ${totalFree}</div>
+          <div class="kpi-sub">${totalPaid + totalFree} lugares ocupados</div>
+        </div>
+        <div class="kpi amber">
+          <div class="kpi-label">Vagas livres somadas</div>
+          <div class="kpi-value">${totalLeft}</div>
+          <div class="kpi-sub">em ${list.length} saídas do dia</div>
+        </div>
+        <div class="kpi navy">
+          <div class="kpi-label">Capacidade do expresso</div>
+          <div class="kpi-value">${CAPACITY} lugares</div>
+          <div class="kpi-sub">somente passageiro a pé</div>
+        </div>
       `;
 
       document.getElementById('operator-trips').innerHTML = list.map(t => {
@@ -1132,21 +1685,23 @@
         const left = CAPACITY - used;
         const pct = Math.round((used / CAPACITY) * 100);
         return `
-          <div style="margin-bottom:12px;">
+          <div style="margin-bottom:13px;">
             <div class="summary-row" style="padding:2px 0;">
               <strong>Saída ${t.time}</strong>
-              <span><strong>${used}/${CAPACITY}</strong> (${left} livres)</span>
+              <span><strong>${used}/${CAPACITY}</strong> <span class="muted">(${left} livres)</span></span>
             </div>
-            <div class="mini-bar" style="height:9px;"><div class="mini-fill" style="width:${pct}%"></div></div>
+            <div class="mini-bar" style="height:8px;"><div class="mini-fill" style="width:${pct}%"></div></div>
             <div class="muted" style="margin-top:4px;">${t.paid} pagantes · ${t.free} gratuidades · ${pct}% ocupado</div>
           </div>
         `;
       }).join('');
 
       const q = (document.getElementById('search-booking').value || '').toLowerCase().trim();
-      const filtered = bookings.filter(b =>
-        !q || b.name.toLowerCase().includes(q) || b.code.toLowerCase().includes(q)
-      );
+      const filtered = bookings.filter(b => {
+        const matchStatus = opFilter === 'todos' || b.status === opFilter;
+        const matchText = !q || b.name.toLowerCase().includes(q) || b.code.toLowerCase().includes(q);
+        return matchStatus && matchText;
+      });
 
       document.getElementById('operator-bookings').innerHTML = filtered.length === 0
         ? '<p class="muted">Nenhuma reserva encontrada para esse filtro.</p>'
@@ -1157,14 +1712,15 @@
                 <div class="booking-top">
                   <div>
                     <strong>${b.name}</strong>
-                    <div class="muted">${b.code} · ${b.routeLabel} às ${b.time} · ${b.qty}x ${b.type === 'gratuidade' ? 'Gratuidade' : 'Inteira (' + brl(b.total) + ')'}</div>
+                    <div class="muted">${b.code} · ${b.routeLabel} às ${b.time} · Assento(s) ${b.seats.join(', ')}</div>
+                    <div class="muted">${b.qty}x ${b.type === 'gratuidade' ? 'Gratuidade' : 'Inteira (' + brl(b.total) + ')'}</div>
                   </div>
-                  <span class="pill st-${b.status}">${b.status === 'embarcado' ? 'Embarcado' : b.status === 'cancelado' ? 'Cancelado' : 'Confirmado'}</span>
+                  <span class="status-pill st-${b.status}">${b.status === 'embarcado' ? 'Embarcado' : b.status === 'cancelado' ? 'Cancelado' : 'Confirmado'}</span>
                 </div>
                 ${b.status === 'confirmado' ? `
                   <div class="small-actions">
                     <button class="btn-xs ok" type="button" onclick="markBoarded(${realIdx})">Confirmar embarque</button>
-                    <button class="btn-xs cancel" type="button" onclick="cancelBooking(${realIdx})">Cancelar (regra 24h)</button>
+                    <button class="btn-xs cancel" type="button" onclick="cancelBooking(${realIdx})">Cancelar (24h)</button>
                   </div>
                 ` : ''}
               </div>
@@ -1193,6 +1749,7 @@
 
     function renderAll() {
       renderTimes();
+      renderSeatMap();
       renderSummary();
       renderOperator();
     }
