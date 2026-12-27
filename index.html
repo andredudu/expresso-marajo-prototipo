@@ -910,6 +910,85 @@
     .st-confirmado { background: var(--ocean-soft); color: var(--ocean); }
     .st-embarcado { background: var(--success-soft); color: var(--success); }
     .st-cancelado { background: var(--danger-soft); color: var(--danger); }
+    .st-pendente { background: var(--amber-soft); color: var(--amber); }
+
+    .nav-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #f59e0b;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .pix-meta-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      text-align: left;
+      font-size: 12.5px;
+    }
+
+    .pix-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+    }
+
+    .pix-meta-row + .pix-meta-row {
+      border-top: 1px dashed var(--border);
+      margin-top: 4px;
+      padding-top: 8px;
+    }
+
+    .pending-banner {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+
+    .btn-xs.approve {
+      background: #0d9488;
+      color: #fff;
+    }
+
+    .btn-xs.secondary {
+      background: var(--ocean-soft);
+      color: var(--ocean);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    @media print {
+      .hero, .mode-switch, #view-passageiro, .header-actions, #search-booking, #op-filters, .small-actions, .pending-banner, .route-grid, .chip-btn, .toast {
+        display: none !important;
+      }
+      body { background: #fff; }
+      .container { margin: 0; max-width: 100%; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    }
 
     .small-actions {
       display: flex;
@@ -997,7 +1076,7 @@
       </button>
       <button class="mode-btn" id="tab-operador" type="button" onclick="setMode('operador')">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
-        Operador
+        Operador <span class="nav-badge hidden" id="op-pending-badge">0</span>
       </button>
     </div>
 
@@ -1068,6 +1147,17 @@
 
           <div class="form-grid">
             <div>
+              <label for="passenger-doc">CPF ou RG (lista de embarque)</label>
+              <input id="passenger-doc" type="text" placeholder="Ex.: 000.000.000-00" />
+            </div>
+            <div>
+              <label for="passenger-phone">WhatsApp (opcional)</label>
+              <input id="passenger-phone" type="tel" placeholder="(91) 99999-0000" />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div>
               <label for="ticket-type">Tipo de passagem</label>
               <select id="ticket-type" onchange="renderSummary()">
                 <option value="inteira">Inteira — R$ 45,00</option>
@@ -1096,27 +1186,45 @@
         </div>
       </div>
 
-      <!-- ETAPA 2: PIX -->
+      <!-- ETAPA 2: PIX FIXO -->
       <div id="step-pix" class="hidden">
         <div class="card pix-card">
-          <div class="pulse-pill"><span class="pulse-dot"></span>Aguardando pagamento Pix (simulação)</div>
-          <h2 class="card-title" style="justify-content:center; margin-bottom:4px;">Escaneie o QR Code Pix</h2>
+          <div class="pulse-pill"><span class="pulse-dot"></span>Assento reservado · <span id="pix-timer">15:00</span></div>
+          <h2 class="card-title" style="justify-content:center; margin-bottom:4px;">Pague no Pix fixo do operador</h2>
           <p class="muted" id="pix-subtitle" style="margin:0 0 8px;"></p>
 
           <div class="qr-frame" id="pix-qr-box"></div>
 
           <div class="pix-price" id="pix-amount"></div>
 
+          <div class="pix-meta-box">
+            <div class="pix-meta-row">
+              <span class="muted">Chave Pix fixa (taxa R$ 0)</span>
+              <strong>pix@expressomanu.local</strong>
+            </div>
+            <div class="pix-meta-row">
+              <span class="muted">Código da reserva</span>
+              <strong id="pix-booking-code" style="font-family:'JetBrains Mono',monospace;"></strong>
+            </div>
+            <div class="pix-meta-row">
+              <span class="muted">Status atual</span>
+              <span class="status-pill st-pendente">Aguardando aprovação</span>
+            </div>
+          </div>
+
           <div class="pix-code" id="pix-copia-cola"></div>
 
           <button class="btn btn-outline" id="btn-copy-pix" type="button" onclick="copyPixCode()" style="margin-bottom:10px;">
             Copiar código Pix Copia e Cola
           </button>
-          <button class="btn btn-teal" type="button" onclick="confirmPixPayment()">
-            Simular pagamento aprovado
+          <button class="btn btn-teal" type="button" onclick="notifyWhatsAppReceipt()" style="margin-bottom:10px;">
+            Enviar comprovante no WhatsApp (demo)
           </button>
-          <button class="btn btn-outline" type="button" onclick="backToStep1()" style="margin-top:10px;">
-            Voltar e alterar viagem
+          <button class="btn btn-primary" type="button" onclick="openOperatorToApprove()" style="margin-bottom:10px;">
+            Ir ao Painel do Operador aprovar (1 clique)
+          </button>
+          <button class="btn btn-outline" type="button" onclick="cancelPendingAndBack()">
+            Cancelar reserva pendente e voltar
           </button>
         </div>
       </div>
@@ -1140,6 +1248,7 @@
 
     <!-- OPERADOR -->
     <section id="view-operador" class="hidden">
+      <div id="operator-pending-banner"></div>
       <div class="kpi-grid" id="operator-kpis"></div>
 
       <div class="card">
@@ -1171,13 +1280,17 @@
             <h2 class="card-title">Lista de embarque</h2>
             <p class="card-sub">Check-in por QR Code e cancelamentos</p>
           </div>
-          <button class="chip-btn" type="button" onclick="exportManifestCsv()">Exportar CSV</button>
+          <div class="header-actions">
+            <button class="chip-btn" type="button" onclick="window.print()">Imprimir</button>
+            <button class="chip-btn" type="button" onclick="exportManifestCsv()">CSV</button>
+          </div>
         </div>
 
         <input id="search-booking" type="text" placeholder="Buscar passageiro ou código (ex.: EXP-...)" oninput="renderOperator()" />
 
         <div class="filter-row" id="op-filters">
           <button class="filter-pill active" type="button" onclick="setOpFilter('todos')">Todos</button>
+          <button class="filter-pill" type="button" id="pill-pendente" onclick="setOpFilter('pendente')">Aguardando Pix</button>
           <button class="filter-pill" type="button" onclick="setOpFilter('confirmado')">Confirmados</button>
           <button class="filter-pill" type="button" onclick="setOpFilter('embarcado')">Embarcados</button>
           <button class="filter-pill" type="button" onclick="setOpFilter('cancelado')">Cancelados</button>
@@ -1216,8 +1329,12 @@
       { id: 'volta-1900', time: '19:00', route: 'volta', paid: 19, free: 1 }
     ];
 
+    let pixTimerInterval = null;
+    let pixSecondsLeft = 900;
+
     const bookings = [
-      { code: 'EXP-0630-058', tripId: 'ida-0630', routeLabel: 'Icoaraci → Marajó', date: '2026-12-27', time: '06:30', name: 'Carlos Alberto (exemplo)', type: 'inteira', qty: 1, seats: ['58'], total: 45, status: 'embarcado' },
+      { code: 'EXP-1000-041', tripId: 'ida-1000', route: 'ida', routeLabel: 'Icoaraci → Marajó', date: '2026-12-27', time: '10:00', name: 'Mariana Costa (exemplo)', doc: '***.482.912-**', phone: '(91) 98812-0000', type: 'inteira', qty: 1, seats: ['41'], total: 45, status: 'pendente' },
+      { code: 'EXP-0630-058', tripId: 'ida-0630', route: 'ida', routeLabel: 'Icoaraci → Marajó', date: '2026-12-27', time: '06:30', name: 'Carlos Alberto (exemplo)', doc: '***.114.202-**', phone: '(91) 98100-0000', type: 'inteira', qty: 1, seats: ['58'], total: 45, status: 'embarcado' },
       { code: 'EXP-1000-040', tripId: 'ida-1000', routeLabel: 'Icoaraci → Marajó', date: '2026-12-27', time: '10:00', name: 'Maria de Nazaré (exemplo)', type: 'gratuidade', qty: 1, seats: ['02'], total: 0, status: 'confirmado' }
     ];
 
@@ -1458,6 +1575,8 @@
       }
 
       const routeLabel = currentRoute === 'ida' ? 'Icoaraci → Marajó' : 'Marajó → Icoaraci';
+      const doc = (document.getElementById('passenger-doc').value || '').trim();
+      const phone = (document.getElementById('passenger-phone').value || '').trim();
       const total = type === 'gratuidade' ? 0 : qty * FARE;
       const seq = String(t.paid + t.free + qty).padStart(3, '0');
       const code = `EXP-${t.time.replace(':', '')}-${seq}`;
@@ -1473,25 +1592,57 @@
         date: dateIso,
         time: t.time,
         name,
+        doc: doc || 'Não informado',
+        phone: phone || '—',
         type,
         qty,
         seats: assignedSeats,
         total,
-        pixPayload: `00020126480014BR.GOV.BCB.PIX0126demo@expressomanu.local5204000053039865405${total.toFixed(2)}5802BR5921EXPRESSO MANU DEMO6005BELEM62150511${code}6304DEMO`
+        pixPayload: `00020126480014BR.GOV.BCB.PIX0126pix@expressomanu.local5204000053039865405${total.toFixed(2)}5802BR5921EXPRESSO MANU DEMO6005BELEM62150511${code}6304DEMO`
       };
 
+      // Reserve seat immediately
+      if (type === 'inteira') t.paid += qty;
+      else t.free += qty;
+
       if (type === 'gratuidade') {
-        finalizeBooking(pendingOrder);
+        const created = { ...pendingOrder, status: 'confirmado' };
+        bookings.unshift(created);
+        pendingOrder = null;
+        showBoardingPass(created);
+        showToast('Bilhete de gratuidade emitido! Leve documento no embarque.');
         return;
       }
 
+      // Fixed Pix flow: enters queue as pending for 1-click operator approval
+      const pendingBooking = { ...pendingOrder, status: 'pendente' };
+      bookings.unshift(pendingBooking);
+      renderAll();
+
       document.getElementById('pix-subtitle').textContent = `${name} · ${routeLabel} (${formatDateBR(dateIso)} às ${t.time})`;
       document.getElementById('pix-amount').textContent = brl(total);
+      document.getElementById('pix-booking-code').textContent = code;
       document.getElementById('pix-qr-box').innerHTML = buildQrSvg(pendingOrder.pixPayload, 196, '#0d9488');
       document.getElementById('pix-copia-cola').textContent = pendingOrder.pixPayload;
       document.getElementById('btn-copy-pix').textContent = 'Copiar código Pix Copia e Cola';
+      startPixTimer();
       setStepUI(2);
+      showToast('Assento reservado! Aguardando aprovação do Pix pelo operador.');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startPixTimer() {
+      clearInterval(pixTimerInterval);
+      pixSecondsLeft = 15 * 60;
+      const el = document.getElementById('pix-timer');
+      const tick = () => {
+        const m = String(Math.floor(pixSecondsLeft / 60)).padStart(2, '0');
+        const sec = String(pixSecondsLeft % 60).padStart(2, '0');
+        if (el) el.textContent = `${m}:${sec}`;
+        if (pixSecondsLeft > 0) pixSecondsLeft--;
+      };
+      tick();
+      pixTimerInterval = setInterval(tick, 1000);
     }
 
     function copyPixCode() {
@@ -1507,32 +1658,59 @@
       }
     }
 
-    function confirmPixPayment() {
+    function notifyWhatsAppReceipt() {
       if (!pendingOrder) return;
-      finalizeBooking(pendingOrder);
+      showToast(`Comprovante da reserva ${pendingOrder.code} enviado ao operador (demo).`);
     }
 
-    function finalizeBooking(order) {
-      const t = trips.find(x => x.id === order.tripId);
-      if (t) {
-        if (order.type === 'inteira') t.paid += order.qty;
-        else t.free += order.qty;
-      }
-      const created = { ...order, status: 'confirmado' };
-      bookings.unshift(created);
-      lastIssuedCode = created.code;
-      pendingOrder = null;
+    function openOperatorToApprove() {
+      setMode('operador');
+      setOpFilter('pendente');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-      const fromCode = order.route === 'ida' ? 'ICO' : 'MRJ';
-      const toCode = order.route === 'ida' ? 'MRJ' : 'ICO';
-      const fromName = order.route === 'ida' ? 'Icoaraci (Belém)' : 'Ilha do Marajó';
-      const toName = order.route === 'ida' ? 'Ilha do Marajó' : 'Icoaraci (Belém)';
+    function cancelPendingAndBack() {
+      clearInterval(pixTimerInterval);
+      if (pendingOrder) {
+        const idx = bookings.findIndex(b => b.code === pendingOrder.code && b.status === 'pendente');
+        if (idx >= 0) cancelBooking(idx, true);
+        pendingOrder = null;
+      }
+      setStepUI(1);
+    }
+
+    function approvePendingPix(idx) {
+      const b = bookings[idx];
+      if (!b || b.status !== 'pendente') return;
+      b.status = 'confirmado';
+      if (pendingOrder && pendingOrder.code === b.code) {
+        clearInterval(pixTimerInterval);
+        pendingOrder = null;
+      }
+      renderAll();
+      showToast(`Pix aprovado! Bilhete ${b.code} liberado para ${b.name}.`);
+    }
+
+    function viewBookingTicket(idx) {
+      const b = bookings[idx];
+      if (!b) return;
+      setMode('passageiro');
+      showBoardingPass(b);
+    }
+
+    function showBoardingPass(created) {
+      lastIssuedCode = created.code;
+      const isIda = created.route ? created.route === 'ida' : created.routeLabel.startsWith('Icoaraci');
+      const fromCode = isIda ? 'ICO' : 'MRJ';
+      const toCode = isIda ? 'MRJ' : 'ICO';
+      const fromName = isIda ? 'Icoaraci (Belém)' : 'Ilha do Marajó';
+      const toName = isIda ? 'Ilha do Marajó' : 'Icoaraci (Belém)';
 
       document.getElementById('issued-ticket').innerHTML = `
         <div class="boarding-pass">
           <div class="bp-top">
             <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
-              <span style="opacity:0.85; font-weight:600;">CARTÃO DE EMBARQUE DIGITAL</span>
+              <span style="opacity:0.85; font-weight:600;">CARTÃO DE EMBARQUE · EXPRESSO MANU</span>
               <span style="font-family:'JetBrains Mono',monospace; font-weight:700;">${created.code}</span>
             </div>
             <div class="bp-route-row">
@@ -1547,7 +1725,8 @@
               <div class="bp-field"><span>Passageiro</span><strong>${created.name}</strong></div>
               <div class="bp-field"><span>Data e saída</span><strong>${formatDateBR(created.date)} · ${created.time}</strong></div>
               <div class="bp-field"><span>Assento(s)</span><strong>${created.seats.join(', ')} (a pé)</strong></div>
-              <div class="bp-field"><span>Tarifa</span><strong>${created.type === 'gratuidade' ? 'Gratuidade (isento)' : brl(created.total) + ' · Pix pago'}</strong></div>
+              <div class="bp-field"><span>Tarifa</span><strong>${created.type === 'gratuidade' ? 'Gratuidade (isento)' : brl(created.total) + ' · Pix aprovado'}</strong></div>
+              ${created.doc && created.doc !== 'Não informado' ? `<div class="bp-field"><span>Documento</span><strong>${created.doc}</strong></div>` : ''}
             </div>
             <div class="bp-qr-area">
               <div style="background:#fff; padding:8px; border-radius:10px; border:1px solid var(--border); flex-shrink:0;">
@@ -1562,10 +1741,9 @@
         </div>
       `;
 
-      document.getElementById('btn-cancel-issued').classList.remove('hidden');
+      document.getElementById('btn-cancel-issued').classList.toggle('hidden', created.status === 'cancelado' || created.status === 'embarcado');
       setStepUI(3);
       renderAll();
-      showToast('Bilhete emitido e vaga baixada!');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1577,12 +1755,14 @@
       }
     }
 
-    function backToStep1() { setStepUI(1); }
-
     function resetPassengerFlow() {
+      clearInterval(pixTimerInterval);
       document.getElementById('passenger-name').value = '';
+      document.getElementById('passenger-doc').value = '';
+      document.getElementById('passenger-phone').value = '';
       qty = 1;
       selectedSeats = [];
+      pendingOrder = null;
       document.getElementById('qty-display').textContent = '1 passageiro';
       setStepUI(1);
       renderAll();
@@ -1617,18 +1797,20 @@
     function setOpFilter(next) {
       opFilter = next;
       const buttons = document.querySelectorAll('#op-filters .filter-pill');
-      const order = ['todos', 'confirmado', 'embarcado', 'cancelado'];
+      const order = ['todos', 'pendente', 'confirmado', 'embarcado', 'cancelado'];
       buttons.forEach((btn, i) => btn.classList.toggle('active', order[i] === next));
       renderOperator();
     }
 
     function exportManifestCsv() {
-      const header = ['Codigo', 'Passageiro', 'Trecho', 'Data', 'Horario', 'Tipo', 'Qtd', 'Assentos', 'Valor_BRL', 'Status'];
+      const header = ['Codigo', 'Passageiro', 'Documento', 'WhatsApp', 'Trecho', 'Data', 'Horario', 'Tipo', 'Qtd', 'Assentos', 'Valor_BRL', 'Status'];
       const lines = [header.join(';')];
       bookings.forEach(b => {
         lines.push([
           b.code,
           `"${b.name.replace(/"/g, '""')}"`,
+          `"${(b.doc || '').replace(/"/g, '""')}"`,
+          `"${(b.phone || '').replace(/"/g, '""')}"`,
           b.routeLabel,
           b.date,
           b.time,
@@ -1696,12 +1878,39 @@
         `;
       }).join('');
 
+      const pendingCount = bookings.filter(b => b.status === 'pendente').length;
+      const badgeEl = document.getElementById('op-pending-badge');
+      if (badgeEl) {
+        badgeEl.textContent = String(pendingCount);
+        badgeEl.classList.toggle('hidden', pendingCount === 0);
+      }
+      const pillPendente = document.getElementById('pill-pendente');
+      if (pillPendente) {
+        pillPendente.textContent = pendingCount > 0 ? `Aguardando Pix (${pendingCount})` : 'Aguardando Pix';
+      }
+      const bannerEl = document.getElementById('operator-pending-banner');
+      if (bannerEl) {
+        bannerEl.innerHTML = pendingCount > 0 ? `
+          <div class="pending-banner">
+            <div><strong>${pendingCount} Pix aguardando conferência</strong><br/>Confira no app do banco e aprove em 1 clique.</div>
+            <button class="btn-xs approve" type="button" onclick="setOpFilter('pendente')">Ver fila</button>
+          </div>
+        ` : '';
+      }
+
       const q = (document.getElementById('search-booking').value || '').toLowerCase().trim();
       const filtered = bookings.filter(b => {
         const matchStatus = opFilter === 'todos' || b.status === opFilter;
-        const matchText = !q || b.name.toLowerCase().includes(q) || b.code.toLowerCase().includes(q);
+        const matchText = !q || b.name.toLowerCase().includes(q) || b.code.toLowerCase().includes(q) || (b.doc || '').toLowerCase().includes(q);
         return matchStatus && matchText;
       });
+
+      const statusLabels = {
+        pendente: 'Aguardando Pix',
+        confirmado: 'Confirmado',
+        embarcado: 'Embarcado',
+        cancelado: 'Cancelado'
+      };
 
       document.getElementById('operator-bookings').innerHTML = filtered.length === 0
         ? '<p class="muted">Nenhuma reserva encontrada para esse filtro.</p>'
@@ -1713,13 +1922,20 @@
                   <div>
                     <strong>${b.name}</strong>
                     <div class="muted">${b.code} · ${b.routeLabel} às ${b.time} · Assento(s) ${b.seats.join(', ')}</div>
-                    <div class="muted">${b.qty}x ${b.type === 'gratuidade' ? 'Gratuidade' : 'Inteira (' + brl(b.total) + ')'}</div>
+                    <div class="muted">${b.qty}x ${b.type === 'gratuidade' ? 'Gratuidade' : 'Inteira (' + brl(b.total) + ')'}${b.doc && b.doc !== 'Não informado' ? ' · Doc: ' + b.doc : ''}${b.phone && b.phone !== '—' ? ' · ' + b.phone : ''}</div>
                   </div>
-                  <span class="status-pill st-${b.status}">${b.status === 'embarcado' ? 'Embarcado' : b.status === 'cancelado' ? 'Cancelado' : 'Confirmado'}</span>
+                  <span class="status-pill st-${b.status}">${statusLabels[b.status] || b.status}</span>
                 </div>
+                ${b.status === 'pendente' ? `
+                  <div class="small-actions">
+                    <button class="btn-xs approve" type="button" onclick="approvePendingPix(${realIdx})">✓ Aprovar Pix</button>
+                    <button class="btn-xs cancel" type="button" onclick="cancelBooking(${realIdx})">Recusar / Expirar</button>
+                  </div>
+                ` : ''}
                 ${b.status === 'confirmado' ? `
                   <div class="small-actions">
                     <button class="btn-xs ok" type="button" onclick="markBoarded(${realIdx})">Confirmar embarque</button>
+                    <button class="btn-xs secondary" type="button" onclick="viewBookingTicket(${realIdx})">Ver bilhete</button>
                     <button class="btn-xs cancel" type="button" onclick="cancelBooking(${realIdx})">Cancelar (24h)</button>
                   </div>
                 ` : ''}
@@ -1734,9 +1950,10 @@
       showToast('Embarque confirmado!');
     }
 
-    function cancelBooking(idx) {
+    function cancelBooking(idx, silent) {
       const b = bookings[idx];
       if (b.status === 'cancelado') return;
+      const wasPending = b.status === 'pendente';
       b.status = 'cancelado';
       const t = trips.find(x => x.id === b.tripId);
       if (t) {
@@ -1744,7 +1961,9 @@
         else t.free = Math.max(0, t.free - b.qty);
       }
       renderAll();
-      showToast('Reserva cancelada (regra 24h) e vaga devolvida.');
+      if (!silent) {
+        showToast(wasPending ? 'Reserva pendente recusada e vaga devolvida.' : 'Reserva cancelada (regra 24h) e vaga devolvida.');
+      }
     }
 
     function renderAll() {
