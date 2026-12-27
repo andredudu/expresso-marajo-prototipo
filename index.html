@@ -977,7 +977,7 @@
       </div>
 
       <div class="hero-meta">
-        <span class="hero-pill">81 lugares/saída</span>
+        <span class="hero-pill">78 lugares · 3 tripulantes</span>
         <span class="hero-pill">Gratuidade</span>
         <span class="hero-pill">Pix no ato</span>
         <span class="hero-pill">Cancelamento até 24h</span>
@@ -1035,16 +1035,16 @@
           <label for="trip-date">Data da viagem</label>
           <input id="trip-date" type="date" onchange="renderSummary()" />
 
-          <label>Horários disponíveis (81 lugares por barco)</label>
+          <label>Horários disponíveis (78 lugares para passageiros)</label>
           <div class="times-grid" id="times-grid"></div>
 
           <button class="seat-toggle" type="button" onclick="toggleSeatMap()">
-            <span id="seat-toggle-label">Ver mapa visual dos 81 assentos</span>
+            <span id="seat-toggle-label">Ver mapa visual dos 78 assentos</span>
             <span id="seat-toggle-arrow">▾</span>
           </button>
 
           <div id="seat-map-panel" class="cabin-wrap hidden">
-            <div class="cabin-bow">▲ Proa da embarcação (81 assentos) ▲</div>
+            <div class="cabin-bow">▲ Proa da embarcação (78 assentos · 3 tripulantes) ▲</div>
             <div class="seat-legend">
               <span class="legend-item"><span class="legend-dot" style="background:#fff;border:1px solid #c9d8e8;"></span>Livre</span>
               <span class="legend-item"><span class="legend-dot" style="background:#0b6bcb;"></span>Selecionado</span>
@@ -1146,7 +1146,7 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">Ocupação por saída</h2>
-            <p class="card-sub">Controle em tempo real dos 81 assentos</p>
+            <p class="card-sub">78 lugares para passageiros (81 total com 3 tripulantes)</p>
           </div>
           <button class="chip-btn primary" type="button" onclick="addCounterSale()">+ Balcão</button>
         </div>
@@ -1191,7 +1191,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const CAPACITY = 81;
+    const CAPACITY = 78;
     const FARE = 45;
     const FREE_QUOTA = 6;
 
@@ -1364,7 +1364,7 @@
       const rowsEl = document.getElementById('seat-rows');
       let html = '';
       let seatNum = 1;
-      const totalRows = 14; // 13 rows x 6 + 3 seats in last row = 81
+      const totalRows = 13; // 13 rows x 6 = 78 passenger seats
 
       for (let r = 1; r <= totalRows; r++) {
         html += '<div class="seat-row">';
@@ -1393,7 +1393,7 @@
       document.getElementById('seat-toggle-label').textContent =
         selectedSeats.length > 0
           ? `Assentos escolhidos: ${selectedSeats.join(', ')} (alterar)`
-          : 'Ver mapa visual dos 81 assentos';
+          : 'Ver mapa visual dos 78 assentos';
     }
 
     function renderTimes() {
@@ -1591,7 +1591,7 @@
     function addCounterSale() {
       const t = getActiveTrip();
       if (CAPACITY - (t.paid + t.free) <= 0) {
-        showToast('Saída lotada (81/81).');
+        showToast('Saída lotada (78/78).');
         return;
       }
       t.paid += 1;
@@ -1674,9 +1674,9 @@
           <div class="kpi-sub">em ${list.length} saídas do dia</div>
         </div>
         <div class="kpi navy">
-          <div class="kpi-label">Capacidade do expresso</div>
+          <div class="kpi-label">Assentos de passageiros</div>
           <div class="kpi-value">${CAPACITY} lugares</div>
-          <div class="kpi-sub">somente passageiro a pé</div>
+          <div class="kpi-sub">81 total (3 tripulantes)</div>
         </div>
       `;
 
