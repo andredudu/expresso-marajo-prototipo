@@ -718,7 +718,37 @@
     .bp-top {
       background: linear-gradient(135deg, var(--navy) 0%, var(--ocean) 100%);
       color: #fff;
-      padding: 16px 18px;
+      padding: 20px 16px 16px;
+      border-radius: 19px 19px 0 0;
+    }
+
+    .bp-heading {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px 8px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .bp-heading .bp-brand {
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .bp-heading .bp-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    @media (max-width: 350px) {
+      .bp-heading { font-size: 11px; }
     }
 
     .bp-route-row {
@@ -806,6 +836,185 @@
       padding: 12px;
       margin-bottom: 12px;
     }
+
+    .bp-seat-details {
+      border: 1px solid #bfe5de;
+      background: #f2fbf9;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .bp-seat-title {
+      margin: 0 0 8px;
+      font-size: 12px;
+      line-height: 1.3;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .bp-seat-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .bp-seat-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+      background: #fff;
+      border: 1px solid #d5eee9;
+      border-radius: 10px;
+      padding: 6px 8px;
+      color: var(--navy);
+      font-size: 12.5px;
+      line-height: 1.35;
+    }
+
+    .bp-seat-number {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 30px;
+      border-radius: 8px;
+      background: #047857;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .bp-seat-text { min-width: 0; overflow-wrap: anywhere; }
+    .bp-seat-passenger { display: block; color: var(--muted); font-size: 12px; }
+
+    .bp-seat-toggle {
+      display: flex;
+      width: 100%;
+      min-height: 40px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1px solid #c5dcf2;
+      background: var(--ocean-soft);
+      color: #0857a8;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .bp-seat-toggle:focus-visible { outline: 2px solid var(--ocean); outline-offset: 2px; }
+
+    .bp-cabin {
+      margin-top: 10px;
+      padding: 12px 8px 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 50% 50% 16px 16px / 64px 64px 16px 16px;
+    }
+
+    .bp-cabin-bow {
+      padding-top: 12px;
+      margin-bottom: 8px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .bp-cabin-rows {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) 44px repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .bp-cabin-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 24px;
+      border: 1px solid #e2e8f0;
+      background: #f1f5f9;
+      border-radius: 6px 6px 3px 3px;
+      color: #475569;
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .bp-cabin-cell.mine {
+      background: #0b6bcb;
+      border-color: #071e3d;
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 0 0 2px #7dd3fc;
+      position: relative;
+      z-index: 1;
+    }
+
+    .bp-cabin-aisle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8fafc;
+      border-left: 1px dashed #cbd5e1;
+      border-right: 1px dashed #cbd5e1;
+      color: #64748b;
+      font-size: 10px;
+      line-height: 1;
+    }
+
+    .bp-cabin-colhead {
+      text-align: center;
+      font-size: 9px;
+      line-height: 1.2;
+      color: var(--muted);
+      align-self: end;
+      padding-bottom: 3px;
+    }
+
+    .bp-cabin-stern {
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 8px;
+    }
+
+    .bp-cabin-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 12px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11px;
+    }
+
+    .bp-cabin-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .bp-cabin-legend i {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+    }
+    .bp-cabin-legend i.mine { background: #0b6bcb; border-color: #071e3d; }
+    .bp-cabin-legend i.aisle { background: #fff; border-left: 1px dashed #64748b; border-right: 1px dashed #64748b; border-top: 0; border-bottom: 0; border-radius: 0; }
 
     /* OPERATOR KPI */
     .kpi-grid {
@@ -3314,6 +3523,99 @@
       showToast('Pix aprovado! Bilhete ' + b.code + ' liberado para ' + b.name + '.');
     }
 
+    function describeSeat(seatStr) {
+      const raw = String(seatStr == null ? '' : seatStr).trim();
+      const n = /^\d+$/.test(raw) ? Number(raw) : NaN;
+      if (!Number.isInteger(n) || n < 1 || n > 78) {
+        return { code: raw, row: null, pos: '', short: '' };
+      }
+      const row = Math.ceil(n / 6);
+      const col = (n - 1) % 6;
+      const positions = ['Janela (esq.)', 'Meio (esq.)', 'Corredor (esq.)', 'Corredor (dir.)', 'Meio (dir.)', 'Janela (dir.)'];
+      const pos = positions[col];
+      return { code: String(n).padStart(2, '0'), row: row, pos: pos, short: 'Fileira ' + row + ' · ' + pos };
+    }
+
+    function ticketSeatsSummary(seats) {
+      if (seats.length === 1) {
+        const d = describeSeat(seats[0]);
+        if (d.row) return d.code + ' · Fileira ' + d.row + ' (' + d.pos.replace(/[()]/g, '').replace(/ /g, '\u00a0') + ')';
+      }
+      if (seats.length > 1) {
+        return seats.map(s => describeSeat(s).code).join(', ') + ' · ' + seats.length + ' lugares (a pé)';
+      }
+      return seats.join(', ') + ' (a pé)';
+    }
+
+    function toggleTicketSeatMap(btn) {
+      const map = document.getElementById(btn.getAttribute('aria-controls'));
+      if (!map) return;
+      const open = map.classList.toggle('hidden') === false;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.querySelector('.bp-seat-toggle-label').textContent = open ? 'Ocultar mapa do barco' : 'Ver meu assento no barco';
+      btn.querySelector('.bp-seat-toggle-arrow').textContent = open ? '▴' : '▾';
+    }
+
+    function buildTicketSeatDetails(created, seats) {
+      if (!seats.length) return '';
+      const details = seats.map(describeSeat);
+      const companions = Array.isArray(created.companions) ? created.companions : [];
+      const hasCompanions = companions.length > 0;
+      const selected = new Set(details.filter(d => d.row).map(d => d.code));
+
+      const chips = details.map((d, i) => {
+        const companion = i > 0 ? companions[i - 1] : null;
+        const person = !hasCompanions ? '' : i === 0 ? (created.name || '') :
+          (companion ? (typeof companion === 'string' ? companion : (companion.name || '')) : '');
+        return '<li class="bp-seat-chip">' +
+          '<span class="bp-seat-number" aria-hidden="true">' + escapeHtml(d.code) + '</span>' +
+          '<span class="bp-seat-text"><strong>Assento ' + escapeHtml(d.code) + '</strong>' +
+          (d.row ? ' — ' + escapeHtml(d.short) : '') +
+          (person ? '<span class="bp-seat-passenger">' + escapeHtml(person) + '</span>' : '') +
+          '</span></li>';
+      }).join('');
+
+      let mapHtml = '';
+      if (selected.size > 0) {
+        let cells = ['Esq.', '', '', 'Corredor', '', '', 'Dir.'].map(t =>
+          '<span class="bp-cabin-colhead" aria-hidden="true">' + t + '</span>').join('');
+        for (let n = 1; n <= 78; n++) {
+          if ((n - 1) % 6 === 3) {
+            const row = Math.ceil(n / 6);
+            cells += '<span class="bp-cabin-aisle" title="Corredor · Fileira ' + row + '" aria-label="Corredor, fileira ' + row + '">' + row + '</span>';
+          }
+          const d = describeSeat(String(n).padStart(2, '0'));
+          const mine = selected.has(d.code);
+          cells += '<span class="bp-cabin-cell' + (mine ? ' mine' : '') + '" data-seat="' + d.code + '" title="' +
+            escapeHtml('Assento ' + d.code + ' — ' + d.short) + '"' +
+            (mine ? ' aria-label="' + escapeHtml('Seu assento ' + d.code + ': ' + d.short) + '"' : '') +
+            '>' + d.code + '</span>';
+        }
+        mapHtml =
+          '<button type="button" class="bp-seat-toggle" aria-expanded="false" aria-controls="bp-cabin-map" onclick="toggleTicketSeatMap(this)">' +
+            '<span class="bp-seat-toggle-label">Ver meu assento no barco</span>' +
+            '<span class="bp-seat-toggle-arrow" aria-hidden="true">▾</span>' +
+          '</button>' +
+          '<div id="bp-cabin-map" class="bp-cabin hidden" role="group" aria-label="Mapa dos assentos no barco">' +
+            '<div class="bp-cabin-bow">▲ Proa (frente)</div>' +
+            '<div class="bp-cabin-rows">' + cells + '</div>' +
+            '<div class="bp-cabin-stern">Parte de trás · Números no corredor indicam as fileiras</div>' +
+            '<div class="bp-cabin-legend">' +
+              '<span><i class="mine"></i>Seu assento</span>' +
+              '<span><i></i>Outros assentos</span>' +
+              '<span><i class="aisle"></i>Corredor</span>' +
+              '<span>▲ Proa (frente)</span>' +
+            '</div>' +
+          '</div>';
+      }
+
+      return '<div class="bp-seat-details">' +
+        '<h3 class="bp-seat-title">Detalhes do(s) assento(s)</h3>' +
+        '<ol class="bp-seat-list">' + chips + '</ol>' +
+        mapHtml +
+      '</div>';
+    }
+
     function viewBookingTicket(id) {
       const b = findBookingById(id);
       if (!b) return;
@@ -3334,9 +3636,9 @@
       document.getElementById('issued-ticket').innerHTML =
         '<div class="boarding-pass">' +
           '<div class="bp-top">' +
-            '<div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">' +
-              '<span style="opacity:0.85; font-weight:600;">CARTÃO DE EMBARQUE · EXPRESSO MANU</span>' +
-              '<span style="font-family:\'JetBrains Mono\',monospace; font-weight:700;">' + escapeHtml(created.code) + '</span>' +
+            '<div class="bp-heading">' +
+              '<span class="bp-brand">EXPRESSO MANU</span>' +
+              '<span class="bp-code">' + escapeHtml(created.code) + '</span>' +
             '</div>' +
             '<div class="bp-route-row">' +
               '<div class="bp-port"><strong>' + fromCode + '</strong><span>' + fromName + '</span></div>' +
@@ -3349,7 +3651,7 @@
             '<div class="bp-grid">' +
               '<div class="bp-field"><span>Passageiro</span><strong>' + escapeHtml(created.name) + '</strong></div>' +
               '<div class="bp-field"><span>Data e saída</span><strong>' + formatDateBR(created.date) + ' · ' + escapeHtml(created.time) + '</strong></div>' +
-              '<div class="bp-field"><span>Assento(s)</span><strong>' + escapeHtml(seats.join(', ')) + ' (a pé)</strong></div>' +
+              '<div class="bp-field"><span>Assento(s)</span><strong>' + escapeHtml(ticketSeatsSummary(seats)) + '</strong></div>' +
               '<div class="bp-field"><span>Tarifa</span><strong>' + (created.type === 'gratuidade' ? 'Gratuidade (isento)' : brl(created.total) + ' · Pix aprovado') + '</strong></div>' +
               (created.doc && created.doc !== 'Não informado' ? '<div class="bp-field"><span>Documento</span><strong>' + escapeHtml(created.doc) + '</strong></div>' : '') +
               (Array.isArray(created.companions) && created.companions.length > 0 ? '<div class="bp-field" style="grid-column:1/-1;"><span>Acompanhantes</span><strong>' + created.companions.map(c => c.doc ? escapeHtml(c.name) + ' (' + escapeHtml(c.doc) + ')' : escapeHtml(c.name)).join(' · ') + '</strong></div>' : '') +
@@ -3363,6 +3665,7 @@
                 'QR Code de uso único validado pelo atendente. Cancelamento gratuito permitido até 24h antes da saída.' +
               '</div>' +
             '</div>' +
+            buildTicketSeatDetails(created, seats) +
           '</div>' +
         '</div>';
 
