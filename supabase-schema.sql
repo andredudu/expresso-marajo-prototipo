@@ -311,3 +311,18 @@ grant execute on function public.get_trip_availability(date) to anon, authentica
 grant execute on function public.create_public_booking(text, date, text, text, text, jsonb, text, integer, text[]) to anon, authenticated;
 grant execute on function public.lookup_public_booking(text) to anon, authenticated;
 grant execute on function public.cancel_public_booking(text) to anon, authenticated;
+
+-- ============================================================
+-- PERMISSÕES DE TABELA (necessárias além das políticas RLS)
+-- Sem estes GRANTs o PostgREST responde 401 "permission denied".
+-- ============================================================
+grant select on public.op_config to anon, authenticated;
+grant insert, update, delete on public.op_config to authenticated;
+
+grant select on public.trips to anon, authenticated;
+grant insert, update, delete on public.trips to authenticated;
+
+-- Reservas: somente operador autenticado acessa a tabela diretamente.
+-- Passageiros usam apenas as funções RPC acima (LGPD).
+grant select, insert, update, delete on public.bookings to authenticated;
+revoke all on public.bookings from anon;
