@@ -1710,8 +1710,11 @@
       <div id="manifest-preview-body"></div>
       <div class="btn-row" style="margin-top:12px;">
         <button class="btn btn-primary" type="button" onclick="triggerSystemPrint()">Imprimir / PDF</button>
-        <button class="btn btn-teal" type="button" onclick="copyManifestText()">Copiar p/ WhatsApp</button>
+        <button class="btn btn-teal" type="button" onclick="shareManifestWhatsApp()">Enviar no WhatsApp</button>
       </div>
+      <button class="btn btn-outline" type="button" onclick="copyManifestText()" style="margin-top:8px;">
+        Copiar texto da lista
+      </button>
       <p class="muted" style="text-align:center; margin:10px 0 0;">
         No iPhone, se o botão Imprimir não abrir dentro do app, toque nos três pontinhos (⋯) acima e escolha <strong>Abrir no Safari</strong> ou use <strong>Copiar p/ WhatsApp</strong>.
       </p>
@@ -2582,7 +2585,7 @@
       }
     }
 
-    function copyManifestText() {
+    function buildManifestText() {
       const activeList = bookings.filter(b => b.status !== 'cancelado');
       const dateVal = formatDateBR(document.getElementById('trip-date').value);
       const lines = [
@@ -2590,21 +2593,57 @@
         `Capacidade: 78 passageiros (+ 3 tripulantes)`,
         ''
       ];
-      activeList.forEach((b, i) => {
-        const st = b.status === 'pendente' ? 'Aguardando Pix' : b.status === 'embarcado' ? 'Embarcado' : 'Confirmado';
-        const docPart = b.doc && b.doc !== 'Não informado' ? ` · Doc: ${b.doc}` : '';
-        lines.push(`${i + 1}. ${b.name}${docPart} | ${b.routeLabel} ${b.time} | Assento(s): ${b.seats.join(', ')} | ${st}`);
-        if (Array.isArray(b.companions) && b.companions.length > 0) {
-          b.companions.forEach(c => lines.push(`   ↳ Acompanhante: ${c.name}${c.doc ? ' (' + c.doc + ')' : ''}`));
-        }
-      });
-      const text = lines.join('\n');
-      const ok = () => showToast('Lista de embarque copiada para o WhatsApp!');
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(ok).catch(ok);
+      if (activeList.length === 0) {
+        lines.push('Nenhum passageiro ativo no momento.');
       } else {
-        ok();
+        activeList.forEach((b, i) => {
+          const st = b.status === 'pendente' ? 'Aguardando Pix' : b.status === 'embarcado' ? 'Embarcado' : 'Confirmado';
+          const docPart = b.doc && b.doc !== 'Não informado' ? ` · Doc: ${b.doc}` : '';
+          lines.push(`${i + 1}. ${b.name}${docPart} | ${b.routeLabel} ${b.time} | Assento(s): ${b.seats.join(', ')} | ${st}`);
+          if (Array.isArray(b.companions) && b.companions.length > 0) {
+            b.companions.forEach(c => lines.push(`   ↳ Acompanhante: ${c.name}${c.doc ? ' (' + c.doc + ')' : ''}`));
+          }
+        });
       }
+      return lines.join('\n');
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function copyManifestText() {
+      const text = buildManifestText();
+      if (fallbackCopyText(text)) {
+        showToast('Lista de embarque copiada!');
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('Lista de embarque copiada!'))
+          .catch(() => showToast('Não foi possível copiar automaticamente. Use "Enviar no WhatsApp".'));
+      } else {
+        showToast('Use o botão "Enviar no WhatsApp" para compartilhar.');
+      }
+    }
+
+    function shareManifestWhatsApp() {
+      const text = buildManifestText();
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
     }
 
     function exportManifestCsv() {
