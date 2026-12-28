@@ -513,7 +513,7 @@
       color: var(--navy);
     }
 
-    input[type="text"], input[type="tel"], input[type="date"], select {
+    input[type="text"], input[type="tel"], input[type="date"], input[type="password"], input[type="time"], select {
       width: 100%;
       padding: 11px 12px;
       border: 1.5px solid var(--border);
@@ -981,6 +981,183 @@
       flex-wrap: wrap;
     }
 
+        .op-lock-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.18s ease;
+    }
+
+    .op-lock-btn:hover { background: rgba(255, 255, 255, 0.24); }
+
+    .op-session-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--navy);
+      color: #fff;
+      border-radius: 14px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-md);
+      font-size: 12.5px;
+    }
+
+    .op-session-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-session {
+      border: 1px solid rgba(255,255,255,0.24);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-session.logout {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+    }
+
+    .login-card {
+      max-width: 440px;
+      margin: 6px auto 0;
+    }
+
+    .login-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--ocean-soft);
+      color: var(--ocean);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+    }
+
+    .demo-cred-box {
+      background: var(--surface-soft);
+      border: 1px dashed #b9cde2;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 12px 0;
+    }
+
+    .demo-cred-box strong { color: var(--navy); }
+
+    .login-error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin: 8px 0 14px;
+    }
+
+    .day-pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 8px 2px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.16s ease;
+    }
+
+    .day-pill.active {
+      background: var(--ocean);
+      border-color: var(--ocean);
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(11, 107, 203, 0.22);
+    }
+
+    .add-trip-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr auto;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    .schedule-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 0;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .schedule-item:first-child { border-top: 0; padding-top: 2px; }
+
+    .schedule-item.paused { opacity: 0.58; }
+
+    .closed-day-box {
+      background: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 10px 0;
+    }
+
+    .site-footer {
+      text-align: center;
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .footer-link {
+      border: 0;
+      background: none;
+      color: var(--ocean);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
     @media print {
       .hero, .mode-switch, #view-passageiro, .header-actions, #search-booking, #op-filters, .small-actions, .pending-banner, .route-grid, .chip-btn, .toast {
         display: none !important;
@@ -1052,7 +1229,11 @@
             <div class="brand-sub">Icoaraci ↔ Marajó · Somente passageiro a pé</div>
           </div>
         </div>
-        <span class="demo-chip">Protótipo</span>
+        <button class="op-lock-btn" id="hero-op-btn" type="button" onclick="openOperatorArea()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <span id="hero-op-label">Operador</span>
+          <span class="nav-badge hidden" id="op-pending-badge">0</span>
+        </button>
       </div>
 
       <div class="hero-meta">
@@ -1069,16 +1250,7 @@
   </header>
 
   <main class="container">
-    <div class="mode-switch">
-      <button class="mode-btn active" id="tab-passageiro" type="button" onclick="setMode('passageiro')">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>
-        Passageiro
-      </button>
-      <button class="mode-btn" id="tab-operador" type="button" onclick="setMode('operador')">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
-        Operador <span class="nav-badge hidden" id="op-pending-badge">0</span>
-      </button>
-    </div>
+
 
     <!-- PASSAGEIRO -->
     <section id="view-passageiro">
@@ -1112,9 +1284,10 @@
           </div>
 
           <label for="trip-date">Data da viagem</label>
-          <input id="trip-date" type="date" onchange="renderSummary()" />
+          <input id="trip-date" type="date" onchange="renderAll()" />
 
           <label>Horários disponíveis (78 lugares para passageiros)</label>
+          <div id="closed-day-notice" class="closed-day-box hidden"></div>
           <div class="times-grid" id="times-grid"></div>
 
           <button class="seat-toggle" type="button" onclick="toggleSeatMap()">
@@ -1246,8 +1419,49 @@
       </div>
     </section>
 
+    <!-- LOGIN DO OPERADOR -->
+    <section id="view-login" class="hidden">
+      <div class="card login-card">
+        <div class="login-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        </div>
+        <h2 class="card-title" style="justify-content:center;">Acesso restrito · Operador</h2>
+        <p class="card-sub" style="text-align:center; margin-bottom:14px;">Entre para aprovar Pix, gerenciar horários e fazer check-in.</p>
+
+        <div id="login-error" class="login-error hidden">Usuário ou senha inválidos.</div>
+
+        <label for="op-email">E-mail do operador</label>
+        <input id="op-email" type="text" placeholder="operador@expressomanu.local" autocomplete="username" />
+
+        <label for="op-pass">Senha</label>
+        <input id="op-pass" type="password" placeholder="Digite a senha" autocomplete="current-password" onkeydown="if(event.key==='Enter') submitOperatorLogin()" />
+
+        <div class="demo-cred-box">
+          <strong>Acesso de demonstração (protótipo):</strong><br/>
+          E-mail: <code>operador@expressomanu.local</code> · Senha: <code>manu2026</code>
+          <div style="margin-top:6px;">
+            <button class="btn-xs secondary" type="button" onclick="fillDemoLogin()">Preencher automaticamente</button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" type="button" onclick="submitOperatorLogin()">Entrar no Painel do Operador</button>
+        <button class="btn btn-outline" type="button" onclick="setMode('passageiro')" style="margin-top:10px;">Voltar para tela do passageiro</button>
+      </div>
+    </section>
+
     <!-- OPERADOR -->
     <section id="view-operador" class="hidden">
+      <div class="op-session-bar">
+        <div>
+          <strong>Painel do Operador</strong><br/>
+          <span style="opacity:0.78; font-size:11.5px;">operador@expressomanu.local</span>
+        </div>
+        <div class="op-session-actions">
+          <button class="btn-session" type="button" onclick="setMode('passageiro')">Ver loja</button>
+          <button class="btn-session logout" type="button" onclick="logoutOperator()">Sair</button>
+        </div>
+      </div>
+
       <div id="operator-pending-banner"></div>
       <div class="kpi-grid" id="operator-kpis"></div>
 
@@ -1277,6 +1491,34 @@
       <div class="card">
         <div class="card-header">
           <div>
+            <h2 class="card-title">Gerenciar dias e horários</h2>
+            <p class="card-sub">Alterações valem imediatamente na tela do passageiro</p>
+          </div>
+        </div>
+
+        <label style="margin-top:2px;">Dias da semana com operação</label>
+        <div class="days-grid" id="op-days-grid"></div>
+
+        <label>Adicionar nova saída</label>
+        <div class="add-trip-row">
+          <div>
+            <select id="new-trip-route">
+              <option value="ida">Ida (ICO → MRJ)</option>
+              <option value="volta">Volta (MRJ → ICO)</option>
+            </select>
+          </div>
+          <div>
+            <input id="new-trip-time" type="time" value="12:00" />
+          </div>
+          <button class="chip-btn primary" type="button" onclick="addNewTrip()" style="height:44px; padding:0 14px;">+ Adicionar</button>
+        </div>
+
+        <div id="operator-schedule-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
             <h2 class="card-title">Lista de embarque</h2>
             <p class="card-sub">Check-in por QR Code e cancelamentos</p>
           </div>
@@ -1299,6 +1541,11 @@
         <div id="operator-bookings"></div>
       </div>
     </section>
+
+    <footer class="site-footer" id="site-footer">
+      <span>Expresso Manu · Terminal Hidroviário de Icoaraci ↔ Ilha do Marajó</span> ·
+      <button class="footer-link" type="button" onclick="openOperatorArea()">Área do operador</button>
+    </footer>
   </main>
 
   <div class="toast" id="toast"></div>
@@ -1318,15 +1565,23 @@
     let lastIssuedCode = null;
     let opFilter = 'todos';
 
+    const DEMO_OP_EMAIL = 'operador@expressomanu.local';
+    const DEMO_OP_PASS = 'manu2026';
+    let operatorLoggedIn = sessionStorage.getItem('expresso_manu_op_auth') === '1';
+
+    // 0=Dom, 1=Seg, 2=Ter, 3=Qua, 4=Qui, 5=Sex, 6=Sab
+    const DAY_LABELS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    const activeDays = [true, true, true, true, true, true, true];
+
     const trips = [
-      { id: 'ida-0630', time: '06:30', route: 'ida', paid: 54, free: 4 },
-      { id: 'ida-1000', time: '10:00', route: 'ida', paid: 38, free: 2 },
-      { id: 'ida-1430', time: '14:30', route: 'ida', paid: 69, free: 5 },
-      { id: 'ida-1800', time: '18:00', route: 'ida', paid: 22, free: 1 },
-      { id: 'volta-0730', time: '07:30', route: 'volta', paid: 41, free: 3 },
-      { id: 'volta-1130', time: '11:30', route: 'volta', paid: 29, free: 2 },
-      { id: 'volta-1530', time: '15:30', route: 'volta', paid: 63, free: 4 },
-      { id: 'volta-1900', time: '19:00', route: 'volta', paid: 19, free: 1 }
+      { id: 'ida-0630', time: '06:30', route: 'ida', paid: 54, free: 4, active: true },
+      { id: 'ida-1000', time: '10:00', route: 'ida', paid: 38, free: 2, active: true },
+      { id: 'ida-1430', time: '14:30', route: 'ida', paid: 69, free: 5, active: true },
+      { id: 'ida-1800', time: '18:00', route: 'ida', paid: 22, free: 1, active: true },
+      { id: 'volta-0730', time: '07:30', route: 'volta', paid: 41, free: 3, active: true },
+      { id: 'volta-1130', time: '11:30', route: 'volta', paid: 29, free: 2, active: true },
+      { id: 'volta-1530', time: '15:30', route: 'volta', paid: 63, free: 4, active: true },
+      { id: 'volta-1900', time: '19:00', route: 'volta', paid: 19, free: 1, active: true }
     ];
 
     let pixTimerInterval = null;
@@ -1403,13 +1658,115 @@
       return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR Code">${rects}</svg>`;
     }
 
+    function openOperatorArea() {
+      if (operatorLoggedIn) {
+        setMode('operador');
+      } else {
+        setMode('login');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fillDemoLogin() {
+      document.getElementById('op-email').value = DEMO_OP_EMAIL;
+      document.getElementById('op-pass').value = DEMO_OP_PASS;
+      document.getElementById('login-error').classList.add('hidden');
+    }
+
+    function submitOperatorLogin() {
+      const email = (document.getElementById('op-email').value || '').trim().toLowerCase();
+      const pass = (document.getElementById('op-pass').value || '').trim();
+      const errEl = document.getElementById('login-error');
+      if (email === DEMO_OP_EMAIL && pass === DEMO_OP_PASS) {
+        operatorLoggedIn = true;
+        sessionStorage.setItem('expresso_manu_op_auth', '1');
+        errEl.classList.add('hidden');
+        setMode('operador');
+        showToast('Acesso de operador liberado!');
+      } else {
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function logoutOperator() {
+      operatorLoggedIn = false;
+      sessionStorage.removeItem('expresso_manu_op_auth');
+      document.getElementById('op-pass').value = '';
+      setMode('passageiro');
+      showToast('Sessão do operador encerrada.');
+    }
+
     function setMode(mode) {
+      if (mode === 'operador' && !operatorLoggedIn) {
+        mode = 'login';
+      }
       currentMode = mode;
-      document.getElementById('tab-passageiro').classList.toggle('active', mode === 'passageiro');
-      document.getElementById('tab-operador').classList.toggle('active', mode === 'operador');
       document.getElementById('view-passageiro').classList.toggle('hidden', mode !== 'passageiro');
+      document.getElementById('view-login').classList.toggle('hidden', mode !== 'login');
       document.getElementById('view-operador').classList.toggle('hidden', mode !== 'operador');
+      document.getElementById('site-footer').classList.toggle('hidden', mode === 'operador');
+      document.getElementById('hero-op-label').textContent = operatorLoggedIn ? 'Painel' : 'Operador';
       renderAll();
+    }
+
+    function isSelectedDateOpen() {
+      const iso = document.getElementById('trip-date').value;
+      if (!iso) return true;
+      const parts = iso.split('-').map(Number);
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      return activeDays[dt.getDay()];
+    }
+
+    function getSelectedDayName() {
+      const iso = document.getElementById('trip-date').value;
+      if (!iso) return '';
+      const parts = iso.split('-').map(Number);
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      return DAY_LABELS[dt.getDay()];
+    }
+
+    function toggleOperatingDay(dayIdx) {
+      activeDays[dayIdx] = !activeDays[dayIdx];
+      renderAll();
+      showToast(activeDays[dayIdx] ? `${DAY_LABELS[dayIdx]} ativado para operação.` : `${DAY_LABELS[dayIdx]} pausado para operação.`);
+    }
+
+    function addNewTrip() {
+      const route = document.getElementById('new-trip-route').value;
+      const time = (document.getElementById('new-trip-time').value || '').trim();
+      if (!time) {
+        showToast('Escolha um horário válido.');
+        return;
+      }
+      const id = `${route}-${time.replace(':', '')}`;
+      if (trips.some(t => t.id === id)) {
+        showToast('Já existe uma saída cadastrada nesse horário.');
+        return;
+      }
+      trips.push({ id, time, route, paid: 0, free: 0, active: true });
+      trips.sort((a, b) => a.time.localeCompare(b.time));
+      renderAll();
+      showToast(`Nova saída adicionada: ${route === 'ida' ? 'Ida' : 'Volta'} às ${time}.`);
+    }
+
+    function toggleTripActive(id) {
+      const t = trips.find(x => x.id === id);
+      if (!t) return;
+      t.active = !t.active;
+      renderAll();
+      showToast(t.active ? `Saída das ${t.time} reativada.` : `Saída das ${t.time} pausada.`);
+    }
+
+    function removeTrip(id) {
+      const idx = trips.findIndex(x => x.id === id);
+      if (idx < 0) return;
+      const removed = trips.splice(idx, 1)[0];
+      if (selectedTripId === id) {
+        const next = trips.find(t => t.route === currentRoute && t.active);
+        selectedTripId = next ? next.id : '';
+      }
+      renderAll();
+      showToast(`Saída das ${removed.time} removida.`);
     }
 
     function setStepUI(step) {
@@ -1441,8 +1798,8 @@
     }
 
     function getActiveTrip() {
-      const list = trips.filter(t => t.route === currentRoute);
-      return list.find(t => t.id === selectedTripId) || list[0];
+      const list = trips.filter(t => t.route === currentRoute && t.active);
+      return list.find(t => t.id === selectedTripId) || list[0] || null;
     }
 
     function changeQty(delta) {
@@ -1482,6 +1839,7 @@
     function renderSeatMap() {
       if (!seatMapOpen) return;
       const t = getActiveTrip();
+      if (!t) return;
       const occupiedCount = t.paid + t.free;
       const rowsEl = document.getElementById('seat-rows');
       let html = '';
@@ -1520,7 +1878,26 @@
 
     function renderTimes() {
       const grid = document.getElementById('times-grid');
-      const list = trips.filter(t => t.route === currentRoute);
+      const notice = document.getElementById('closed-day-notice');
+      const dayOpen = isSelectedDateOpen();
+      const list = trips.filter(t => t.route === currentRoute && t.active);
+
+      if (!dayOpen) {
+        notice.textContent = `Sem operação cadastrada para ${getSelectedDayName()}. Escolha outra data no calendário.`;
+        notice.classList.remove('hidden');
+        grid.innerHTML = '';
+        return;
+      }
+      if (list.length === 0) {
+        notice.textContent = 'Nenhum horário ativo para este trecho no momento.';
+        notice.classList.remove('hidden');
+        grid.innerHTML = '';
+        return;
+      }
+      notice.classList.add('hidden');
+      if (!list.some(t => t.id === selectedTripId)) {
+        selectedTripId = list[0].id;
+      }
       grid.innerHTML = list.map(t => {
         const used = t.paid + t.free;
         const left = CAPACITY - used;
@@ -1541,6 +1918,16 @@
 
     function renderSummary() {
       const t = getActiveTrip();
+      const btn = document.getElementById('btn-go-pix');
+      if (!isSelectedDateOpen() || !t) {
+        document.getElementById('order-summary').innerHTML = '<div class="muted">Selecione uma data e horário com operação ativa para continuar.</div>';
+        btn.disabled = true;
+        btn.style.opacity = '0.55';
+        btn.textContent = 'Indisponível nesta data';
+        return;
+      }
+      btn.disabled = false;
+      btn.style.opacity = '1';
       const left = CAPACITY - (t.paid + t.free);
       const freeLeft = Math.max(0, FREE_QUOTA - t.free);
       const type = document.getElementById('ticket-type').value;
@@ -1669,9 +2056,8 @@
     }
 
     function openOperatorToApprove() {
-      setMode('operador');
       setOpFilter('pendente');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      openOperatorArea();
     }
 
     function cancelPendingAndBack() {
@@ -1882,6 +2268,32 @@
           </div>
         `;
       }).join('');
+
+      const daysGrid = document.getElementById('op-days-grid');
+      if (daysGrid) {
+        daysGrid.innerHTML = DAY_LABELS.map((lbl, idx) => `
+          <button class="day-pill ${activeDays[idx] ? 'active' : ''}" type="button" onclick="toggleOperatingDay(${idx})">${lbl}</button>
+        `).join('');
+      }
+
+      const schedEl = document.getElementById('operator-schedule-list');
+      if (schedEl) {
+        const allForRoute = trips.filter(t => t.route === currentRoute).sort((a, b) => a.time.localeCompare(b.time));
+        schedEl.innerHTML = allForRoute.length === 0
+          ? '<p class="muted">Nenhum horário cadastrado para este trecho.</p>'
+          : allForRoute.map(t => `
+              <div class="schedule-item ${t.active ? '' : 'paused'}">
+                <div>
+                  <strong>${t.time}</strong> · ${t.route === 'ida' ? 'ICO → MRJ' : 'MRJ → ICO'}
+                  <div class="muted">${t.active ? 'Ativo na loja' : 'Pausado'} · ${t.paid + t.free}/${CAPACITY} ocupados</div>
+                </div>
+                <div class="small-actions" style="margin-top:0;">
+                  <button class="btn-xs ${t.active ? 'secondary' : 'ok'}" type="button" onclick="toggleTripActive('${t.id}')">${t.active ? 'Pausar' : 'Ativar'}</button>
+                  <button class="btn-xs cancel" type="button" onclick="removeTrip('${t.id}')">Remover</button>
+                </div>
+              </div>
+            `).join('');
+      }
 
       const pendingCount = bookings.filter(b => b.status === 'pendente').length;
       const badgeEl = document.getElementById('op-pending-badge');
