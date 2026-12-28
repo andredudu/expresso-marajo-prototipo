@@ -1158,6 +1158,68 @@
       padding: 4px 6px;
     }
 
+        .lookup-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .lookup-toggle {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      padding: 2px 0;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ocean);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .lookup-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .lookup-result {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .companion-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+
+    .companion-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
     @media print {
       .hero, .mode-switch, #view-passageiro, .header-actions, #search-booking, #op-filters, .small-actions, .pending-banner, .route-grid, .chip-btn, .toast {
         display: none !important;
@@ -1262,6 +1324,19 @@
 
       <!-- ETAPA 1 -->
       <div id="step-select">
+        <div class="lookup-bar">
+          <button class="lookup-toggle" type="button" onclick="toggleLookupPanel()">
+            <span>Já reservou? Consultar bilhete ou status do Pix</span>
+            <span id="lookup-arrow">▾</span>
+          </button>
+          <div id="lookup-panel" class="hidden">
+            <div class="lookup-row">
+              <input id="lookup-query" type="text" placeholder="Código (ex.: EXP-1000-041) ou CPF" onkeydown="if(event.key==='Enter') runBookingLookup()" />
+              <button class="chip-btn primary" type="button" onclick="runBookingLookup()" style="height:44px; padding:0 14px;">Buscar</button>
+            </div>
+            <div id="lookup-result"></div>
+          </div>
+        </div>
         <div class="card">
           <div class="card-header">
             <div>
@@ -1332,7 +1407,7 @@
           <div class="form-grid">
             <div>
               <label for="ticket-type">Tipo de passagem</label>
-              <select id="ticket-type" onchange="renderSummary()">
+              <select id="ticket-type" onchange="onTicketTypeChange()">
                 <option value="inteira">Inteira — R$ 45,00</option>
                 <option value="gratuidade">Gratuidade — R$ 0,00</option>
               </select>
@@ -1346,6 +1421,8 @@
               </div>
             </div>
           </div>
+
+          <div id="companions-wrap"></div>
 
           <div class="summary-box" id="order-summary"></div>
 
@@ -1373,7 +1450,7 @@
           <div class="pix-meta-box">
             <div class="pix-meta-row">
               <span class="muted">Chave Pix fixa (taxa R$ 0)</span>
-              <strong>pix@expressomanu.local</strong>
+              <strong id="pix-key-display">pix@expressomanu.local</strong>
             </div>
             <div class="pix-meta-row">
               <span class="muted">Código da reserva</span>
@@ -1491,6 +1568,34 @@
       <div class="card">
         <div class="card-header">
           <div>
+            <h2 class="card-title">Configurações da operação</h2>
+            <p class="card-sub">Valor, cota de gratuidade e chave Pix fixa</p>
+          </div>
+          <button class="chip-btn" type="button" onclick="resetDemoData()">Restaurar demo</button>
+        </div>
+
+        <div class="config-grid">
+          <div>
+            <label for="cfg-fare">Tarifa inteira (R$)</label>
+            <input id="cfg-fare" type="text" inputmode="decimal" value="45" />
+          </div>
+          <div>
+            <label for="cfg-free">Cota gratuidade / saída</label>
+            <input id="cfg-free" type="text" inputmode="numeric" value="6" />
+          </div>
+        </div>
+
+        <label for="cfg-pix">Chave Pix fixa do operador</label>
+        <input id="cfg-pix" type="text" value="pix@expressomanu.local" />
+
+        <button class="btn btn-primary" type="button" onclick="saveOperatorConfig()" style="margin-top:12px;">
+          Salvar configurações
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
             <h2 class="card-title">Gerenciar dias e horários</h2>
             <p class="card-sub">Alterações valem imediatamente na tela do passageiro</p>
           </div>
@@ -1552,8 +1657,10 @@
 
   <script>
     const CAPACITY = 78;
-    const FARE = 45;
-    const FREE_QUOTA = 6;
+    const STORAGE_KEY = 'expresso_manu_state_v1';
+    let FARE = 45;
+    let FREE_QUOTA = 6;
+    let pixKey = 'pix@expressomanu.local';
 
     let currentMode = 'passageiro';
     let currentRoute = 'ida';
@@ -1593,10 +1700,57 @@
       { code: 'EXP-1000-040', tripId: 'ida-1000', routeLabel: 'Icoaraci → Marajó', date: '2026-12-27', time: '10:00', name: 'Maria de Nazaré (exemplo)', type: 'gratuidade', qty: 1, seats: ['02'], total: 0, status: 'confirmado' }
     ];
 
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          fare: FARE,
+          freeQuota: FREE_QUOTA,
+          pixKey,
+          activeDays,
+          trips,
+          bookings
+        }));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (typeof data.fare === 'number' && data.fare > 0) FARE = data.fare;
+        if (typeof data.freeQuota === 'number' && data.freeQuota >= 0) FREE_QUOTA = data.freeQuota;
+        if (typeof data.pixKey === 'string' && data.pixKey.trim()) pixKey = data.pixKey.trim();
+        if (Array.isArray(data.activeDays) && data.activeDays.length === 7) {
+          for (let i = 0; i < 7; i++) activeDays[i] = Boolean(data.activeDays[i]);
+        }
+        if (Array.isArray(data.trips) && data.trips.length > 0) {
+          trips.length = 0;
+          data.trips.forEach(t => trips.push(t));
+        }
+        if (Array.isArray(data.bookings)) {
+          bookings.length = 0;
+          data.bookings.forEach(b => bookings.push(b));
+        }
+      } catch (e) {}
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+
+    loadState();
+
     (function initDate() {
-      const d = new Date();
-      d.setDate(d.getDate() + 1);
-      document.getElementById('trip-date').value = d.toISOString().slice(0, 10);
+      const now = new Date();
+      const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const tomorrow = new Date(now);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const tomorrowIso = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
+      const dateInput = document.getElementById('trip-date');
+      dateInput.min = todayIso;
+      dateInput.value = tomorrowIso;
     })();
 
     function brl(v) {
@@ -1802,8 +1956,122 @@
       return list.find(t => t.id === selectedTripId) || list[0] || null;
     }
 
+    function toggleLookupPanel() {
+      const panel = document.getElementById('lookup-panel');
+      const open = panel.classList.toggle('hidden');
+      document.getElementById('lookup-arrow').textContent = open ? '▾' : '▴';
+    }
+
+    function runBookingLookup() {
+      const q = (document.getElementById('lookup-query').value || '').trim().toLowerCase();
+      const out = document.getElementById('lookup-result');
+      if (!q) {
+        out.innerHTML = '<div class="lookup-result">Digite o código da reserva (ex.: EXP-1000-041) ou CPF.</div>';
+        return;
+      }
+      const idx = bookings.findIndex(b =>
+        b.code.toLowerCase() === q ||
+        b.code.toLowerCase().includes(q) ||
+        (b.doc && b.doc.toLowerCase().replace(/[^0-9a-z]/g, '').includes(q.replace(/[^0-9a-z]/g, '')))
+      );
+      if (idx < 0) {
+        out.innerHTML = '<div class="lookup-result">Nenhuma reserva encontrada com esse código ou documento.</div>';
+        return;
+      }
+      const b = bookings[idx];
+      const labels = { pendente: 'Aguardando aprovação do Pix', confirmado: 'Confirmado', embarcado: 'Embarcado', cancelado: 'Cancelado' };
+      out.innerHTML = `
+        <div class="lookup-result">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <strong>${b.name}</strong>
+            <span class="status-pill st-${b.status}">${labels[b.status] || b.status}</span>
+          </div>
+          <div class="muted">${b.code} · ${b.routeLabel} · ${formatDateBR(b.date)} às ${b.time} · Assento(s) ${b.seats.join(', ')}</div>
+          <div class="small-actions">
+            ${(b.status === 'confirmado' || b.status === 'embarcado') ? `<button class="btn-xs approve" type="button" onclick="showBoardingPass(bookings[${idx}])">Abrir bilhete (QR Code)</button>` : ''}
+            ${(b.status === 'pendente' || b.status === 'confirmado') ? `<button class="btn-xs cancel" type="button" onclick="cancelBooking(${idx}); runBookingLookup();">Cancelar (regra 24h)</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function saveOperatorConfig() {
+      const fareVal = parseFloat((document.getElementById('cfg-fare').value || '').replace(',', '.'));
+      const freeVal = parseInt(document.getElementById('cfg-free').value || '', 10);
+      const pixVal = (document.getElementById('cfg-pix').value || '').trim();
+      if (isNaN(fareVal) || fareVal <= 0) {
+        showToast('Informe um valor de tarifa válido.');
+        return;
+      }
+      if (isNaN(freeVal) || freeVal < 0 || freeVal > CAPACITY) {
+        showToast('Informe uma cota de gratuidade válida.');
+        return;
+      }
+      if (!pixVal) {
+        showToast('Informe a chave Pix fixa do operador.');
+        return;
+      }
+      FARE = fareVal;
+      FREE_QUOTA = freeVal;
+      pixKey = pixVal;
+      saveState();
+      renderAll();
+      showToast('Configurações da operação salvas!');
+    }
+
+    function syncConfigInputs() {
+      const fareInput = document.getElementById('cfg-fare');
+      const freeInput = document.getElementById('cfg-free');
+      const pixInput = document.getElementById('cfg-pix');
+      if (fareInput && document.activeElement !== fareInput) fareInput.value = String(FARE).replace('.', ',');
+      if (freeInput && document.activeElement !== freeInput) freeInput.value = String(FREE_QUOTA);
+      if (pixInput && document.activeElement !== pixInput) pixInput.value = pixKey;
+      const optInteira = document.querySelector('#ticket-type option[value="inteira"]');
+      if (optInteira) optInteira.textContent = `Inteira — ${brl(FARE)}`;
+      const pixKeyEl = document.getElementById('pix-key-display');
+      if (pixKeyEl) pixKeyEl.textContent = pixKey;
+    }
+
+    function renderCompanionFields() {
+      const wrap = document.getElementById('companions-wrap');
+      if (!wrap) return;
+      if (qty <= 1) {
+        wrap.innerHTML = '';
+        return;
+      }
+      const existing = [];
+      for (let i = 2; i <= 78; i++) {
+        const nEl = document.getElementById('comp-name-' + i);
+        const dEl = document.getElementById('comp-doc-' + i);
+        if (nEl || dEl) existing[i] = { name: nEl ? nEl.value : '', doc: dEl ? dEl.value : '' };
+      }
+      let html = '';
+      for (let i = 2; i <= qty; i++) {
+        const prev = existing[i] || { name: '', doc: '' };
+        html += `
+          <div class="companion-box">
+            <div class="companion-title">Passageiro ${i} (acompanhante)</div>
+            <div class="form-grid">
+              <div>
+                <input id="comp-name-${i}" type="text" placeholder="Nome completo" value="${prev.name.replace(/"/g, '&quot;')}" />
+              </div>
+              <div>
+                <input id="comp-doc-${i}" type="text" placeholder="CPF ou RG" value="${prev.doc.replace(/"/g, '&quot;')}" />
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      wrap.innerHTML = html;
+    }
+
+    function onTicketTypeChange() {
+      changeQty(0);
+    }
+
     function changeQty(delta) {
       const t = getActiveTrip();
+      if (!t) return;
       const left = Math.max(1, CAPACITY - (t.paid + t.free));
       const type = document.getElementById('ticket-type').value;
       const freeLeft = Math.max(1, FREE_QUOTA - t.free);
@@ -1811,6 +2079,7 @@
       qty = Math.max(1, Math.min(maxAllowed, qty + delta));
       if (selectedSeats.length > qty) selectedSeats = selectedSeats.slice(0, qty);
       document.getElementById('qty-display').textContent = qty === 1 ? '1 passageiro' : `${qty} passageiros`;
+      renderCompanionFields();
       renderSeatMap();
       renderSummary();
     }
@@ -1976,6 +2245,13 @@
         ? [...selectedSeats]
         : Array.from({ length: qty }, (_, i) => String(Math.min(CAPACITY, t.paid + t.free + i + 1)).padStart(2, '0'));
 
+      const companions = [];
+      for (let i = 2; i <= qty; i++) {
+        const cn = (document.getElementById('comp-name-' + i)?.value || '').trim();
+        const cd = (document.getElementById('comp-doc-' + i)?.value || '').trim();
+        if (cn || cd) companions.push({ name: cn || `Passageiro ${i}`, doc: cd || '' });
+      }
+
       pendingOrder = {
         code,
         tripId: t.id,
@@ -1986,11 +2262,12 @@
         name,
         doc: doc || 'Não informado',
         phone: phone || '—',
+        companions,
         type,
         qty,
         seats: assignedSeats,
         total,
-        pixPayload: `00020126480014BR.GOV.BCB.PIX0126pix@expressomanu.local5204000053039865405${total.toFixed(2)}5802BR5921EXPRESSO MANU DEMO6005BELEM62150511${code}6304DEMO`
+        pixPayload: `00020126480014BR.GOV.BCB.PIX01${String(pixKey.length).padStart(2, '0')}${pixKey}5204000053039865405${total.toFixed(2)}5802BR5921EXPRESSO MANU DEMO6005BELEM62150511${code}6304DEMO`
       };
 
       // Reserve seat immediately
@@ -2118,6 +2395,7 @@
               <div class="bp-field"><span>Assento(s)</span><strong>${created.seats.join(', ')} (a pé)</strong></div>
               <div class="bp-field"><span>Tarifa</span><strong>${created.type === 'gratuidade' ? 'Gratuidade (isento)' : brl(created.total) + ' · Pix aprovado'}</strong></div>
               ${created.doc && created.doc !== 'Não informado' ? `<div class="bp-field"><span>Documento</span><strong>${created.doc}</strong></div>` : ''}
+              ${Array.isArray(created.companions) && created.companions.length > 0 ? `<div class="bp-field" style="grid-column:1/-1;"><span>Acompanhantes</span><strong>${created.companions.map(c => c.doc ? `${c.name} (${c.doc})` : c.name).join(' · ')}</strong></div>` : ''}
             </div>
             <div class="bp-qr-area">
               <div style="background:#fff; padding:8px; border-radius:10px; border:1px solid var(--border); flex-shrink:0;">
@@ -2155,6 +2433,7 @@
       selectedSeats = [];
       pendingOrder = null;
       document.getElementById('qty-display').textContent = '1 passageiro';
+      renderCompanionFields();
       setStepUI(1);
       renderAll();
     }
@@ -2299,7 +2578,7 @@
       const badgeEl = document.getElementById('op-pending-badge');
       if (badgeEl) {
         badgeEl.textContent = String(pendingCount);
-        badgeEl.classList.toggle('hidden', pendingCount === 0);
+        badgeEl.classList.toggle('hidden', !operatorLoggedIn || pendingCount === 0);
       }
       const pillPendente = document.getElementById('pill-pendente');
       if (pillPendente) {
@@ -2384,10 +2663,12 @@
     }
 
     function renderAll() {
+      syncConfigInputs();
       renderTimes();
       renderSeatMap();
       renderSummary();
       renderOperator();
+      saveState();
     }
 
     renderAll();
