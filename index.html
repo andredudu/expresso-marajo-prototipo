@@ -519,7 +519,7 @@
       border: 1.5px solid var(--border);
       border-radius: 11px;
       font-family: inherit;
-      font-size: 14.5px;
+      font-size: 16px;
       background: #fff;
       color: var(--text);
       outline: none;
@@ -1265,9 +1265,53 @@
       background: var(--surface-soft);
     }
 
+    .pass-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pass-wrap input { padding-right: 76px; }
+
+    .pass-toggle {
+      position: absolute;
+      right: 8px;
+      border: 0;
+      background: var(--surface-soft);
+      color: var(--ocean);
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 460px) {
+      .config-grid, .add-trip-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
     @media print {
-      .hero, .mode-switch, #view-passageiro, .header-actions, #search-booking, #op-filters, .small-actions, .pending-banner, .route-grid, .chip-btn, .toast {
+      .hero, .mode-switch, #view-passageiro, #view-login, .site-footer, .op-session-bar,
+      .header-actions, #search-booking, #op-trip-filter, #op-filters, .small-actions,
+      .pending-banner, .route-grid, .chip-btn, .btn, .btn-row, .toast {
         display: none !important;
+      }
+      body.printing-manifest main.container { display: none !important; }
+      body.printing-manifest #manifest-modal {
+        position: static !important;
+        background: #fff !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      body.printing-manifest .modal-sheet {
+        box-shadow: none !important;
+        max-height: none !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
       }
       body { background: #fff; }
       .container { margin: 0; max-width: 100%; padding: 0; }
@@ -1556,7 +1600,10 @@
         <input id="op-email" type="text" placeholder="operador@expressomanu.local" autocomplete="username" />
 
         <label for="op-pass">Senha</label>
-        <input id="op-pass" type="password" placeholder="Digite a senha" autocomplete="current-password" onkeydown="if(event.key==='Enter') submitOperatorLogin()" />
+        <div class="pass-wrap">
+          <input id="op-pass" type="password" placeholder="Digite a senha" autocomplete="current-password" onkeydown="if(event.key==='Enter') submitOperatorLogin()" />
+          <button class="pass-toggle" id="pass-toggle-btn" type="button" onclick="togglePassVisibility()">Mostrar</button>
+        </div>
 
         <div class="demo-cred-box">
           <strong>Acesso de demonstração (protótipo):</strong><br/>
@@ -1593,7 +1640,7 @@
             <h2 class="card-title">Ocupação por saída</h2>
             <p class="card-sub">78 lugares para passageiros (81 total com 3 tripulantes)</p>
           </div>
-          <button class="chip-btn primary" type="button" onclick="addCounterSale()">+ Balcão</button>
+          <button class="chip-btn primary" type="button" onclick="openCounterSaleModal()">+ Balcão</button>
         </div>
 
         <div class="route-grid">
@@ -1715,6 +1762,42 @@
     </footer>
   </main>
 
+  <div class="modal-backdrop hidden" id="counter-modal" onclick="if(event.target===this) closeCounterSaleModal()">
+    <div class="modal-sheet">
+      <div class="card-header" style="margin-bottom:10px;">
+        <div>
+          <h2 class="card-title">Nova venda no balcão</h2>
+          <p class="card-sub">Baixa imediata no mapa de 78 lugares</p>
+        </div>
+        <button class="chip-btn" type="button" onclick="closeCounterSaleModal()">Fechar</button>
+      </div>
+
+      <label for="cs-trip">Saída</label>
+      <select id="cs-trip"></select>
+
+      <label for="cs-name">Nome do passageiro</label>
+      <input id="cs-name" type="text" placeholder="Ex.: João da Silva" />
+
+      <div class="config-grid">
+        <div>
+          <label for="cs-doc">CPF ou RG</label>
+          <input id="cs-doc" type="text" placeholder="Opcional" />
+        </div>
+        <div>
+          <label for="cs-type">Tipo</label>
+          <select id="cs-type">
+            <option value="inteira">Inteira (pago no guichê)</option>
+            <option value="gratuidade">Gratuidade (isento)</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" type="button" onclick="submitCounterSale()" style="margin-top:8px;">
+        Registrar venda e emitir vaga
+      </button>
+    </div>
+  </div>
+
   <div class="modal-backdrop hidden" id="manifest-modal" onclick="if(event.target===this) closeManifestPreview()">
     <div class="modal-sheet">
       <div class="card-header" style="margin-bottom:10px;">
@@ -1756,6 +1839,38 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function crc16Ccitt(str) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < str.length; i++) {
+        crc ^= (str.charCodeAt(i) << 8);
+        for (let b = 0; b < 8; b++) {
+          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function emvField(id, val) {
+      return id + String(val.length).padStart(2, '0') + val;
+    }
+
+    function buildPixBrCode(key, amount, txid) {
+      const cleanTx = String(txid || 'EXPRESSOMANU').replace(/[^A-Za-z0-9]/g, '').slice(0, 25) || 'EXPRESSOMANU';
+      const mai = emvField('00', 'br.gov.bcb.pix') + emvField('01', String(key || '').trim());
+      let payload = '';
+      payload += emvField('00', '01');
+      payload += emvField('26', mai);
+      payload += emvField('52', '0000');
+      payload += emvField('53', '986');
+      if (amount > 0) payload += emvField('54', Number(amount).toFixed(2));
+      payload += emvField('58', 'BR');
+      payload += emvField('59', 'EXPRESSO MANU');
+      payload += emvField('60', 'BELEM');
+      payload += emvField('62', emvField('05', cleanTx));
+      payload += '6304';
+      return payload + crc16Ccitt(payload);
     }
 
     function canPassengerCancel(b) {
@@ -1844,6 +1959,7 @@
     }
 
     function resetDemoData() {
+      if (!confirm('Restaurar todos os dados de demonstração? Horários, reservas e configurações locais serão reiniciados.')) return;
       localStorage.removeItem(STORAGE_KEY);
       location.reload();
     }
@@ -1935,17 +2051,45 @@
       document.getElementById('login-error').classList.add('hidden');
     }
 
+    let failedLoginAttempts = 0;
+    let loginLockUntil = 0;
+
+    function togglePassVisibility() {
+      const inp = document.getElementById('op-pass');
+      const btn = document.getElementById('pass-toggle-btn');
+      if (!inp || !btn) return;
+      const showing = inp.type === 'text';
+      inp.type = showing ? 'password' : 'text';
+      btn.textContent = showing ? 'Mostrar' : 'Ocultar';
+    }
+
     function submitOperatorLogin() {
+      const errEl = document.getElementById('login-error');
+      const now = Date.now();
+      if (now < loginLockUntil) {
+        const secs = Math.ceil((loginLockUntil - now) / 1000);
+        errEl.textContent = `Muitas tentativas inválidas. Aguarde ${secs}s para tentar novamente.`;
+        errEl.classList.remove('hidden');
+        return;
+      }
       const email = (document.getElementById('op-email').value || '').trim().toLowerCase();
       const pass = (document.getElementById('op-pass').value || '').trim();
-      const errEl = document.getElementById('login-error');
       if (email === DEMO_OP_EMAIL && pass === DEMO_OP_PASS) {
+        failedLoginAttempts = 0;
         operatorLoggedIn = true;
         sessionStorage.setItem('expresso_manu_op_auth', '1');
         errEl.classList.add('hidden');
         setMode('operador');
         showToast('Acesso de operador liberado!');
       } else {
+        failedLoginAttempts += 1;
+        if (failedLoginAttempts >= 5) {
+          loginLockUntil = Date.now() + 30000;
+          failedLoginAttempts = 0;
+          errEl.textContent = 'Muitas tentativas inválidas. Acesso bloqueado por 30 segundos.';
+        } else {
+          errEl.textContent = `Usuário ou senha inválidos (${failedLoginAttempts}/5).`;
+        }
         errEl.classList.remove('hidden');
       }
     }
@@ -2022,6 +2166,11 @@
     function removeTrip(id) {
       const idx = trips.findIndex(x => x.id === id);
       if (idx < 0) return;
+      const hasActive = bookings.some(b => b.tripId === id && b.status !== 'cancelado');
+      if (hasActive) {
+        showToast('Esta saída já possui passageiros ativos. Use "Pausar" em vez de remover.');
+        return;
+      }
       const removed = trips.splice(idx, 1)[0];
       if (selectedTripId === id) {
         const next = trips.find(t => t.route === currentRoute && t.active);
@@ -2307,9 +2456,16 @@
         btn.textContent = 'Indisponível nesta data';
         return;
       }
+      const left = CAPACITY - (t.paid + t.free);
+      if (left <= 0) {
+        document.getElementById('order-summary').innerHTML = '<div class="muted"><strong>Saída lotada (78/78).</strong> Escolha outro horário disponível.</div>';
+        btn.disabled = true;
+        btn.style.opacity = '0.55';
+        btn.textContent = 'Saída esgotada';
+        return;
+      }
       btn.disabled = false;
       btn.style.opacity = '1';
-      const left = CAPACITY - (t.paid + t.free);
       const freeLeft = Math.max(0, FREE_QUOTA - t.free);
       const type = document.getElementById('ticket-type').value;
       const total = type === 'gratuidade' ? 0 : qty * FARE;
@@ -2379,7 +2535,7 @@
         qty,
         seats: assignedSeats,
         total,
-        pixPayload: `00020126480014BR.GOV.BCB.PIX01${String(pixKey.length).padStart(2, '0')}${pixKey}5204000053039865405${total.toFixed(2)}5802BR5921EXPRESSO MANU DEMO6005BELEM62150511${code}6304DEMO`
+        pixPayload: buildPixBrCode(pixKey, total, code)
       };
 
       // Reserve seat immediately
@@ -2420,7 +2576,18 @@
         const m = String(Math.floor(pixSecondsLeft / 60)).padStart(2, '0');
         const sec = String(pixSecondsLeft % 60).padStart(2, '0');
         if (el) el.textContent = `${m}:${sec}`;
-        if (pixSecondsLeft > 0) pixSecondsLeft--;
+        if (pixSecondsLeft <= 0) {
+          clearInterval(pixTimerInterval);
+          if (pendingOrder) {
+            const idx = bookings.findIndex(b => b.code === pendingOrder.code && b.status === 'pendente');
+            if (idx >= 0) cancelBooking(idx, true);
+            pendingOrder = null;
+            setStepUI(1);
+            showToast('Tempo do Pix expirado (15 min). A vaga foi liberada.');
+          }
+          return;
+        }
+        pixSecondsLeft--;
       };
       tick();
       pixTimerInterval = setInterval(tick, 1000);
@@ -2592,28 +2759,59 @@
       renderAll();
     }
 
-    function addCounterSale() {
-      const t = getActiveTrip();
+    function openCounterSaleModal() {
+      const sel = document.getElementById('cs-trip');
+      const activeTrips = trips.filter(t => t.active).sort((a, b) => (a.route + a.time).localeCompare(b.route + b.time));
+      sel.innerHTML = activeTrips.map(t => {
+        const left = CAPACITY - (t.paid + t.free);
+        return `<option value="${t.id}">${t.route === 'ida' ? 'Ida (ICO→MRJ)' : 'Volta (MRJ→ICO)'} · ${t.time} (${left} livres)</option>`;
+      }).join('');
+      document.getElementById('cs-name').value = '';
+      document.getElementById('cs-doc').value = '';
+      document.getElementById('cs-type').value = 'inteira';
+      document.getElementById('counter-modal').classList.remove('hidden');
+    }
+
+    function closeCounterSaleModal() {
+      document.getElementById('counter-modal').classList.add('hidden');
+    }
+
+    function submitCounterSale() {
+      const tripId = document.getElementById('cs-trip').value;
+      const t = trips.find(x => x.id === tripId);
+      if (!t) return;
       if (CAPACITY - (t.paid + t.free) <= 0) {
         showToast('Saída lotada (78/78).');
         return;
       }
-      t.paid += 1;
+      const type = document.getElementById('cs-type').value;
+      if (type === 'gratuidade' && t.free >= FREE_QUOTA) {
+        showToast('Cota de gratuidade esgotada nesta saída.');
+        return;
+      }
+      const name = (document.getElementById('cs-name').value || '').trim() || 'Venda presencial (balcão)';
+      const doc = (document.getElementById('cs-doc').value || '').trim() || 'Não informado';
+      if (type === 'inteira') t.paid += 1;
+      else t.free += 1;
       const seatStr = String(t.paid + t.free).padStart(2, '0');
       const code = `BAL-${t.time.replace(':', '')}-${seatStr}`;
       bookings.unshift({
         code,
         tripId: t.id,
-        routeLabel: currentRoute === 'ida' ? 'Icoaraci → Marajó' : 'Marajó → Icoaraci',
+        route: t.route,
+        routeLabel: t.route === 'ida' ? 'Icoaraci → Marajó' : 'Marajó → Icoaraci',
         date: document.getElementById('trip-date').value,
         time: t.time,
-        name: 'Venda presencial (balcão)',
-        type: 'inteira',
+        name,
+        doc,
+        phone: '—',
+        type,
         qty: 1,
         seats: [seatStr],
-        total: FARE,
+        total: type === 'gratuidade' ? 0 : FARE,
         status: 'confirmado'
       });
+      closeCounterSaleModal();
       renderAll();
       showToast(`Venda de balcão registrada (${t.time}, assento ${seatStr}).`);
     }
@@ -2676,11 +2874,15 @@
     }
 
     function triggerSystemPrint() {
+      document.body.classList.add('printing-manifest');
+      const cleanup = () => document.body.classList.remove('printing-manifest');
+      window.addEventListener('afterprint', cleanup, { once: true });
       try {
         window.print();
-        showToast('Abrindo impressão... Se não abrir no app, use "Abrir no Safari" ou "Copiar p/ WhatsApp".');
+        setTimeout(cleanup, 1200);
       } catch (e) {
-        showToast('Impressão indisponível neste navegador. Use "Copiar p/ WhatsApp".');
+        cleanup();
+        showToast('Impressão indisponível neste navegador. Use "Enviar no WhatsApp".');
       }
     }
 
