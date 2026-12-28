@@ -1513,7 +1513,7 @@
             Copiar código Pix Copia e Cola
           </button>
           <button class="btn btn-teal" type="button" onclick="notifyWhatsAppReceipt()" style="margin-bottom:10px;">
-            Enviar comprovante no WhatsApp (demo)
+            Enviar comprovante no WhatsApp
           </button>
           <button class="btn btn-primary" type="button" onclick="openOperatorToApprove()" style="margin-bottom:10px;">
             Ir ao Painel do Operador aprovar (1 clique)
@@ -1528,7 +1528,7 @@
       <div id="step-ticket" class="hidden">
         <div id="issued-ticket"></div>
         <div class="btn-row">
-          <button class="btn btn-teal" type="button" onclick="showToast('Bilhete enviado no WhatsApp (simulação)!')">
+          <button class="btn btn-teal" type="button" onclick="shareTicketWhatsApp()">
             Enviar no WhatsApp
           </button>
           <button class="btn btn-outline" type="button" onclick="resetPassengerFlow()">
@@ -1630,8 +1630,16 @@
           </div>
         </div>
 
-        <label for="cfg-pix">Chave Pix fixa do operador</label>
-        <input id="cfg-pix" type="text" value="pix@expressomanu.local" />
+        <div class="config-grid">
+          <div>
+            <label for="cfg-pix">Chave Pix fixa do operador</label>
+            <input id="cfg-pix" type="text" value="pix@expressomanu.local" />
+          </div>
+          <div>
+            <label for="cfg-wa">WhatsApp do operador (DDD+núm)</label>
+            <input id="cfg-wa" type="tel" placeholder="Ex.: 91999990000" />
+          </div>
+        </div>
 
         <button class="btn btn-primary" type="button" onclick="saveOperatorConfig()" style="margin-top:12px;">
           Salvar configurações
@@ -1678,7 +1686,16 @@
           </div>
         </div>
 
-        <input id="search-booking" type="text" placeholder="Buscar passageiro ou código (ex.: EXP-...)" oninput="renderOperator()" />
+        <div class="form-grid" style="margin-bottom:8px;">
+          <div>
+            <input id="search-booking" type="text" placeholder="Buscar passageiro, CPF ou código..." oninput="renderOperator()" />
+          </div>
+          <div>
+            <select id="op-trip-filter" onchange="setOpTripFilter(this.value)">
+              <option value="todas">Todas as saídas</option>
+            </select>
+          </div>
+        </div>
 
         <div class="filter-row" id="op-filters">
           <button class="filter-pill active" type="button" onclick="setOpFilter('todos')">Todos</button>
@@ -1729,6 +1746,27 @@
     let FARE = 45;
     let FREE_QUOTA = 6;
     let pixKey = 'pix@expressomanu.local';
+    let operatorWhatsapp = '';
+    let opTripFilter = 'todas';
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function canPassengerCancel(b) {
+      if (!b || b.status === 'cancelado' || b.status === 'embarcado') return false;
+      if (b.status === 'pendente') return true;
+      if (!b.date || !b.time) return true;
+      const dep = new Date(`${b.date}T${b.time}:00`);
+      if (isNaN(dep.getTime())) return true;
+      const diffHours = (dep.getTime() - Date.now()) / (1000 * 60 * 60);
+      return diffHours >= 24;
+    }
 
     let currentMode = 'passageiro';
     let currentRoute = 'ida';
@@ -1774,6 +1812,7 @@
           fare: FARE,
           freeQuota: FREE_QUOTA,
           pixKey,
+          operatorWhatsapp,
           activeDays,
           trips,
           bookings
@@ -1789,6 +1828,7 @@
         if (typeof data.fare === 'number' && data.fare > 0) FARE = data.fare;
         if (typeof data.freeQuota === 'number' && data.freeQuota >= 0) FREE_QUOTA = data.freeQuota;
         if (typeof data.pixKey === 'string' && data.pixKey.trim()) pixKey = data.pixKey.trim();
+        if (typeof data.operatorWhatsapp === 'string') operatorWhatsapp = data.operatorWhatsapp.trim();
         if (Array.isArray(data.activeDays) && data.activeDays.length === 7) {
           for (let i = 0; i < 7; i++) activeDays[i] = Boolean(data.activeDays[i]);
         }
@@ -2051,13 +2091,13 @@
       out.innerHTML = `
         <div class="lookup-result">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-            <strong>${b.name}</strong>
+            <strong>${escapeHtml(b.name)}</strong>
             <span class="status-pill st-${b.status}">${labels[b.status] || b.status}</span>
           </div>
           <div class="muted">${b.code} · ${b.routeLabel} · ${formatDateBR(b.date)} às ${b.time} · Assento(s) ${b.seats.join(', ')}</div>
           <div class="small-actions">
             ${(b.status === 'confirmado' || b.status === 'embarcado') ? `<button class="btn-xs approve" type="button" onclick="showBoardingPass(bookings[${idx}])">Abrir bilhete (QR Code)</button>` : ''}
-            ${(b.status === 'pendente' || b.status === 'confirmado') ? `<button class="btn-xs cancel" type="button" onclick="cancelBooking(${idx}); runBookingLookup();">Cancelar (regra 24h)</button>` : ''}
+            ${(b.status === 'pendente' || b.status === 'confirmado') ? (canPassengerCancel(b) ? `<button class="btn-xs cancel" type="button" onclick="cancelBooking(${idx}); runBookingLookup();">Cancelar (regra 24h)</button>` : `<span class="muted" style="padding:4px 0;">Prazo de cancelamento (24h) encerrado</span>`) : ''}
           </div>
         </div>
       `;
@@ -2079,9 +2119,11 @@
         showToast('Informe a chave Pix fixa do operador.');
         return;
       }
+      const waVal = (document.getElementById('cfg-wa').value || '').replace(/\D/g, '');
       FARE = fareVal;
       FREE_QUOTA = freeVal;
       pixKey = pixVal;
+      operatorWhatsapp = waVal;
       saveState();
       renderAll();
       showToast('Configurações da operação salvas!');
@@ -2094,6 +2136,8 @@
       if (fareInput && document.activeElement !== fareInput) fareInput.value = String(FARE).replace('.', ',');
       if (freeInput && document.activeElement !== freeInput) freeInput.value = String(FREE_QUOTA);
       if (pixInput && document.activeElement !== pixInput) pixInput.value = pixKey;
+      const waInput = document.getElementById('cfg-wa');
+      if (waInput && document.activeElement !== waInput) waInput.value = operatorWhatsapp;
       const optInteira = document.querySelector('#ticket-type option[value="inteira"]');
       if (optInteira) optInteira.textContent = `Inteira — ${brl(FARE)}`;
       const pixKeyEl = document.getElementById('pix-key-display');
@@ -2386,18 +2430,56 @@
       if (!pendingOrder) return;
       const done = () => {
         document.getElementById('btn-copy-pix').textContent = 'Código Pix copiado ✓';
-        showToast('Código Pix (demo) copiado!');
+        showToast('Código Pix copiado!');
       };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(pendingOrder.pixPayload).then(done).catch(done);
-      } else {
+      if (fallbackCopyText(pendingOrder.pixPayload)) {
         done();
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(pendingOrder.pixPayload)
+          .then(done)
+          .catch(() => showToast('Não foi possível copiar automaticamente. Selecione o código acima.'));
+      } else {
+        showToast('Selecione o código acima para copiar.');
       }
     }
 
     function notifyWhatsAppReceipt() {
       if (!pendingOrder) return;
-      showToast(`Comprovante da reserva ${pendingOrder.code} enviado ao operador (demo).`);
+      const msg = [
+        `Olá! Segue o comprovante do Pix da minha reserva no *Expresso Manu*:`,
+        `• Código: *${pendingOrder.code}*`,
+        `• Passageiro: ${pendingOrder.name}`,
+        `• Travessia: ${pendingOrder.routeLabel} (${formatDateBR(pendingOrder.date)} às ${pendingOrder.time})`,
+        `• Assento(s): ${pendingOrder.seats.join(', ')}`,
+        `• Valor: *${brl(pendingOrder.total)}*`
+      ].join('\n');
+      const digits = operatorWhatsapp.replace(/\D/g, '');
+      const phonePrefix = digits ? (digits.startsWith('55') ? digits : '55' + digits) : '';
+      const url = phonePrefix
+        ? `https://wa.me/${phonePrefix}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function shareTicketWhatsApp() {
+      const b = bookings.find(x => x.code === lastIssuedCode);
+      if (!b) return;
+      const lines = [
+        `*CARTÃO DE EMBARQUE — EXPRESSO MANU*`,
+        `• Código: *${b.code}*`,
+        `• Passageiro: ${b.name}`,
+        b.doc && b.doc !== 'Não informado' ? `• Documento: ${b.doc}` : null,
+        `• Travessia: ${b.routeLabel}`,
+        `• Data/Hora: ${formatDateBR(b.date)} às ${b.time}`,
+        `• Assento(s): ${b.seats.join(', ')} (passageiro a pé)`,
+        `• Tarifa: ${b.type === 'gratuidade' ? 'Gratuidade (levar documento)' : brl(b.total) + ' (Pix aprovado)'}`
+      ].filter(Boolean);
+      if (Array.isArray(b.companions) && b.companions.length > 0) {
+        lines.push(`• Acompanhantes: ${b.companions.map(c => c.doc ? `${c.name} (${c.doc})` : c.name).join(', ')}`);
+      }
+      window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
     }
 
     function openOperatorToApprove() {
@@ -2458,12 +2540,12 @@
           <div class="bp-tear"><div class="bp-tear-line"></div></div>
           <div class="bp-body">
             <div class="bp-grid">
-              <div class="bp-field"><span>Passageiro</span><strong>${created.name}</strong></div>
+              <div class="bp-field"><span>Passageiro</span><strong>${escapeHtml(created.name)}</strong></div>
               <div class="bp-field"><span>Data e saída</span><strong>${formatDateBR(created.date)} · ${created.time}</strong></div>
               <div class="bp-field"><span>Assento(s)</span><strong>${created.seats.join(', ')} (a pé)</strong></div>
               <div class="bp-field"><span>Tarifa</span><strong>${created.type === 'gratuidade' ? 'Gratuidade (isento)' : brl(created.total) + ' · Pix aprovado'}</strong></div>
-              ${created.doc && created.doc !== 'Não informado' ? `<div class="bp-field"><span>Documento</span><strong>${created.doc}</strong></div>` : ''}
-              ${Array.isArray(created.companions) && created.companions.length > 0 ? `<div class="bp-field" style="grid-column:1/-1;"><span>Acompanhantes</span><strong>${created.companions.map(c => c.doc ? `${c.name} (${c.doc})` : c.name).join(' · ')}</strong></div>` : ''}
+              ${created.doc && created.doc !== 'Não informado' ? `<div class="bp-field"><span>Documento</span><strong>${escapeHtml(created.doc)}</strong></div>` : ''}
+              ${Array.isArray(created.companions) && created.companions.length > 0 ? `<div class="bp-field" style="grid-column:1/-1;"><span>Acompanhantes</span><strong>${created.companions.map(c => c.doc ? `${escapeHtml(c.name)} (${escapeHtml(c.doc)})` : escapeHtml(c.name)).join(' · ')}</strong></div>` : ''}
             </div>
             <div class="bp-qr-area">
               <div style="background:#fff; padding:8px; border-radius:10px; border:1px solid var(--border); flex-shrink:0;">
@@ -2487,6 +2569,10 @@
     function cancelLatestIssued() {
       const idx = bookings.findIndex(b => b.code === lastIssuedCode);
       if (idx >= 0 && bookings[idx].status !== 'cancelado') {
+        if (!canPassengerCancel(bookings[idx])) {
+          showToast('Cancelamento gratuito encerrado: faltam menos de 24h para a saída.');
+          return;
+        }
         cancelBooking(idx);
         document.getElementById('btn-cancel-issued').classList.add('hidden');
       }
@@ -2532,6 +2618,19 @@
       showToast(`Venda de balcão registrada (${t.time}, assento ${seatStr}).`);
     }
 
+    function setOpTripFilter(val) {
+      opTripFilter = val || 'todas';
+      renderOperator();
+    }
+
+    function getManifestBookings() {
+      return bookings.filter(b => {
+        if (b.status === 'cancelado') return false;
+        if (opTripFilter !== 'todas' && b.tripId !== opTripFilter) return false;
+        return true;
+      });
+    }
+
     function setOpFilter(next) {
       opFilter = next;
       const buttons = document.querySelectorAll('#op-filters .filter-pill');
@@ -2541,7 +2640,7 @@
     }
 
     function openManifestPreview() {
-      const activeList = bookings.filter(b => b.status !== 'cancelado');
+      const activeList = getManifestBookings();
       const totalPax = activeList.reduce((acc, b) => acc + b.qty, 0);
       const dateVal = formatDateBR(document.getElementById('trip-date').value);
       document.getElementById('manifest-meta').textContent = `Expresso Manu · ${dateVal} · ${totalPax} passageiro(s) ativos`;
@@ -2557,9 +2656,9 @@
                 <tr>
                   <td><strong>${b.seats.join(', ')}</strong></td>
                   <td>
-                    <strong>${b.name}</strong>
-                    ${b.doc && b.doc !== 'Não informado' ? `<div class="muted">${b.doc}</div>` : ''}
-                    ${Array.isArray(b.companions) && b.companions.length > 0 ? `<div class="muted">+ ${b.companions.map(c => c.name).join(', ')}</div>` : ''}
+                    <strong>${escapeHtml(b.name)}</strong>
+                    ${b.doc && b.doc !== 'Não informado' ? `<div class="muted">${escapeHtml(b.doc)}</div>` : ''}
+                    ${Array.isArray(b.companions) && b.companions.length > 0 ? `<div class="muted">+ ${b.companions.map(c => escapeHtml(c.name)).join(', ')}</div>` : ''}
                   </td>
                   <td>${b.time}<div class="muted">${b.type === 'gratuidade' ? 'Grat.' : brl(b.total)}</div></td>
                   <td><span class="status-pill st-${b.status}">${b.status === 'pendente' ? 'Pix pend.' : b.status === 'embarcado' ? 'Embarcado' : 'Confirmado'}</span></td>
@@ -2586,7 +2685,7 @@
     }
 
     function buildManifestText() {
-      const activeList = bookings.filter(b => b.status !== 'cancelado');
+      const activeList = getManifestBookings();
       const dateVal = formatDateBR(document.getElementById('trip-date').value);
       const lines = [
         `*EXPRESSO MANU — LISTA DE EMBARQUE (${dateVal})*`,
@@ -2647,14 +2746,19 @@
     }
 
     function exportManifestCsv() {
-      const header = ['Codigo', 'Passageiro', 'Documento', 'WhatsApp', 'Trecho', 'Data', 'Horario', 'Tipo', 'Qtd', 'Assentos', 'Valor_BRL', 'Status'];
+      const header = ['Codigo', 'Passageiro', 'Documento', 'WhatsApp', 'Acompanhantes', 'Trecho', 'Data', 'Horario', 'Tipo', 'Qtd', 'Assentos', 'Valor_BRL', 'Status'];
       const lines = [header.join(';')];
-      bookings.forEach(b => {
+      const list = bookings.filter(b => opTripFilter === 'todas' || b.tripId === opTripFilter);
+      list.forEach(b => {
+        const compStr = Array.isArray(b.companions) && b.companions.length > 0
+          ? b.companions.map(c => c.doc ? `${c.name} (${c.doc})` : c.name).join(' | ')
+          : '';
         lines.push([
           b.code,
           `"${b.name.replace(/"/g, '""')}"`,
           `"${(b.doc || '').replace(/"/g, '""')}"`,
           `"${(b.phone || '').replace(/"/g, '""')}"`,
+          `"${compStr.replace(/"/g, '""')}"`,
           b.routeLabel,
           b.date,
           b.time,
@@ -2768,11 +2872,21 @@
         ` : '';
       }
 
+      const tripSelect = document.getElementById('op-trip-filter');
+      if (tripSelect) {
+        const sortedTrips = [...trips].sort((a, b) => (a.route + a.time).localeCompare(b.route + b.time));
+        const opts = ['<option value="todas">Todas as saídas</option>'].concat(
+          sortedTrips.map(t => `<option value="${t.id}" ${opTripFilter === t.id ? 'selected' : ''}>${t.route === 'ida' ? 'Ida' : 'Volta'} · ${t.time}</option>`)
+        );
+        tripSelect.innerHTML = opts.join('');
+      }
+
       const q = (document.getElementById('search-booking').value || '').toLowerCase().trim();
       const filtered = bookings.filter(b => {
         const matchStatus = opFilter === 'todos' || b.status === opFilter;
+        const matchTrip = opTripFilter === 'todas' || b.tripId === opTripFilter;
         const matchText = !q || b.name.toLowerCase().includes(q) || b.code.toLowerCase().includes(q) || (b.doc || '').toLowerCase().includes(q);
-        return matchStatus && matchText;
+        return matchStatus && matchTrip && matchText;
       });
 
       const statusLabels = {
@@ -2790,9 +2904,9 @@
               <div class="booking-item">
                 <div class="booking-top">
                   <div>
-                    <strong>${b.name}</strong>
+                    <strong>${escapeHtml(b.name)}</strong>
                     <div class="muted">${b.code} · ${b.routeLabel} às ${b.time} · Assento(s) ${b.seats.join(', ')}</div>
-                    <div class="muted">${b.qty}x ${b.type === 'gratuidade' ? 'Gratuidade' : 'Inteira (' + brl(b.total) + ')'}${b.doc && b.doc !== 'Não informado' ? ' · Doc: ' + b.doc : ''}${b.phone && b.phone !== '—' ? ' · ' + b.phone : ''}</div>
+                    <div class="muted">${b.qty}x ${b.type === 'gratuidade' ? 'Gratuidade' : 'Inteira (' + brl(b.total) + ')'}${b.doc && b.doc !== 'Não informado' ? ' · Doc: ' + escapeHtml(b.doc) : ''}${b.phone && b.phone !== '—' ? ' · ' + escapeHtml(b.phone) : ''}</div>
                   </div>
                   <span class="status-pill st-${b.status}">${statusLabels[b.status] || b.status}</span>
                 </div>
