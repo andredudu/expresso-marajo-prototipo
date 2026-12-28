@@ -188,21 +188,27 @@
     .stepper {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 5px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
       margin-bottom: 14px;
     }
 
     .step-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      padding: 8px 6px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--muted);
       display: flex;
       align-items: center;
-      gap: 7px;
+      justify-content: center;
+      gap: 6px;
       transition: all 0.2s ease;
     }
 
@@ -388,6 +394,8 @@
       border-radius: 999px;
       transition: width 0.25s ease;
     }
+    .mini-fill.low { background: linear-gradient(90deg, #f59e0b, #d97706); }
+    .btn:active { transform: scale(0.985); }
 
     /* SEAT MAP */
     .seat-toggle {
@@ -1377,7 +1385,7 @@
           </div>
           <div>
             <h1>Expresso Manu</h1>
-            <div class="brand-sub">Icoaraci ↔ Marajó · Somente passageiro a pé</div>
+            <div class="brand-sub">Icoaraci ↔ Marajó · Passageiro a pé</div>
           </div>
         </div>
         <button class="op-lock-btn" id="hero-op-btn" type="button" onclick="openOperatorArea()">
@@ -1388,10 +1396,9 @@
       </div>
 
       <div class="hero-meta">
-        <span class="hero-pill">78 lugares · 3 tripulantes</span>
-        <span class="hero-pill">Gratuidade</span>
+        <span class="hero-pill">78 lugares (+3 trip.)</span>
         <span class="hero-pill">Pix no ato</span>
-        <span class="hero-pill">Cancelamento até 24h</span>
+        <span class="hero-pill">Gratuidade · Cancel. 24h</span>
       </div>
     </div>
 
@@ -2439,8 +2446,8 @@
               <span class="time-hour">${t.time}</span>
               <span class="seats-badge ${left <= 12 ? 'low' : ''}">${left} livres</span>
             </div>
-            <div class="mini-bar"><div class="mini-fill" style="width:${pct}%"></div></div>
-            <div class="muted" style="margin-top:5px;">${used}/${CAPACITY} · ${Math.max(0, FREE_QUOTA - t.free)} grat. livres</div>
+            <div class="mini-bar"><div class="mini-fill ${left <= 12 ? 'low' : ''}" style="width:${pct}%"></div></div>
+            <div class="muted" style="margin-top:5px; font-size:11px;">${used}/${CAPACITY} · ${Math.max(0, FREE_QUOTA - t.free)} grat.</div>
           </button>
         `;
       }).join('');
@@ -3022,7 +3029,7 @@
               <strong>Saída ${t.time}</strong>
               <span><strong>${used}/${CAPACITY}</strong> <span class="muted">(${left} livres)</span></span>
             </div>
-            <div class="mini-bar" style="height:8px;"><div class="mini-fill" style="width:${pct}%"></div></div>
+            <div class="mini-bar" style="height:8px;"><div class="mini-fill ${left <= 12 ? 'low' : ''}" style="width:${pct}%"></div></div>
             <div class="muted" style="margin-top:4px;">${t.paid} pagantes · ${t.free} gratuidades · ${pct}% ocupado</div>
           </div>
         `;
