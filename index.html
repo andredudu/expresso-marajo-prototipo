@@ -1220,6 +1220,51 @@
       margin-bottom: 10px;
     }
 
+        .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 30, 61, 0.58);
+      backdrop-filter: blur(4px);
+      z-index: 120;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.hidden { display: none; }
+
+    .modal-sheet {
+      background: #fff;
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    .manifest-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin: 12px 0;
+    }
+
+    .manifest-table th, .manifest-table td {
+      text-align: left;
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .manifest-table th {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      background: var(--surface-soft);
+    }
+
     @media print {
       .hero, .mode-switch, #view-passageiro, .header-actions, #search-booking, #op-filters, .small-actions, .pending-banner, .route-grid, .chip-btn, .toast {
         display: none !important;
@@ -1628,7 +1673,7 @@
             <p class="card-sub">Check-in por QR Code e cancelamentos</p>
           </div>
           <div class="header-actions">
-            <button class="chip-btn" type="button" onclick="window.print()">Imprimir</button>
+            <button class="chip-btn" type="button" onclick="openManifestPreview()">Imprimir</button>
             <button class="chip-btn" type="button" onclick="exportManifestCsv()">CSV</button>
           </div>
         </div>
@@ -1652,6 +1697,26 @@
       <button class="footer-link" type="button" onclick="openOperatorArea()">Área do operador</button>
     </footer>
   </main>
+
+  <div class="modal-backdrop hidden" id="manifest-modal" onclick="if(event.target===this) closeManifestPreview()">
+    <div class="modal-sheet">
+      <div class="card-header" style="margin-bottom:10px;">
+        <div>
+          <h2 class="card-title">Lista oficial de embarque</h2>
+          <p class="card-sub" id="manifest-meta"></p>
+        </div>
+        <button class="chip-btn" type="button" onclick="closeManifestPreview()">Fechar</button>
+      </div>
+      <div id="manifest-preview-body"></div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn btn-primary" type="button" onclick="triggerSystemPrint()">Imprimir / PDF</button>
+        <button class="btn btn-teal" type="button" onclick="copyManifestText()">Copiar p/ WhatsApp</button>
+      </div>
+      <p class="muted" style="text-align:center; margin:10px 0 0;">
+        No iPhone, se o botão Imprimir não abrir dentro do app, toque nos três pontinhos (⋯) acima e escolha <strong>Abrir no Safari</strong> ou use <strong>Copiar p/ WhatsApp</strong>.
+      </p>
+    </div>
+  </div>
 
   <div class="toast" id="toast"></div>
 
@@ -2470,6 +2535,76 @@
       const order = ['todos', 'pendente', 'confirmado', 'embarcado', 'cancelado'];
       buttons.forEach((btn, i) => btn.classList.toggle('active', order[i] === next));
       renderOperator();
+    }
+
+    function openManifestPreview() {
+      const activeList = bookings.filter(b => b.status !== 'cancelado');
+      const totalPax = activeList.reduce((acc, b) => acc + b.qty, 0);
+      const dateVal = formatDateBR(document.getElementById('trip-date').value);
+      document.getElementById('manifest-meta').textContent = `Expresso Manu · ${dateVal} · ${totalPax} passageiro(s) ativos`;
+
+      const rows = activeList.length === 0
+        ? '<p class="muted">Nenhum passageiro ativo na lista.</p>'
+        : `<table class="manifest-table">
+            <thead>
+              <tr><th>Assento</th><th>Passageiro / Doc</th><th>Saída</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              ${activeList.map(b => `
+                <tr>
+                  <td><strong>${b.seats.join(', ')}</strong></td>
+                  <td>
+                    <strong>${b.name}</strong>
+                    ${b.doc && b.doc !== 'Não informado' ? `<div class="muted">${b.doc}</div>` : ''}
+                    ${Array.isArray(b.companions) && b.companions.length > 0 ? `<div class="muted">+ ${b.companions.map(c => c.name).join(', ')}</div>` : ''}
+                  </td>
+                  <td>${b.time}<div class="muted">${b.type === 'gratuidade' ? 'Grat.' : brl(b.total)}</div></td>
+                  <td><span class="status-pill st-${b.status}">${b.status === 'pendente' ? 'Pix pend.' : b.status === 'embarcado' ? 'Embarcado' : 'Confirmado'}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>`;
+
+      document.getElementById('manifest-preview-body').innerHTML = rows;
+      document.getElementById('manifest-modal').classList.remove('hidden');
+    }
+
+    function closeManifestPreview() {
+      document.getElementById('manifest-modal').classList.add('hidden');
+    }
+
+    function triggerSystemPrint() {
+      try {
+        window.print();
+        showToast('Abrindo impressão... Se não abrir no app, use "Abrir no Safari" ou "Copiar p/ WhatsApp".');
+      } catch (e) {
+        showToast('Impressão indisponível neste navegador. Use "Copiar p/ WhatsApp".');
+      }
+    }
+
+    function copyManifestText() {
+      const activeList = bookings.filter(b => b.status !== 'cancelado');
+      const dateVal = formatDateBR(document.getElementById('trip-date').value);
+      const lines = [
+        `*EXPRESSO MANU — LISTA DE EMBARQUE (${dateVal})*`,
+        `Capacidade: 78 passageiros (+ 3 tripulantes)`,
+        ''
+      ];
+      activeList.forEach((b, i) => {
+        const st = b.status === 'pendente' ? 'Aguardando Pix' : b.status === 'embarcado' ? 'Embarcado' : 'Confirmado';
+        const docPart = b.doc && b.doc !== 'Não informado' ? ` · Doc: ${b.doc}` : '';
+        lines.push(`${i + 1}. ${b.name}${docPart} | ${b.routeLabel} ${b.time} | Assento(s): ${b.seats.join(', ')} | ${st}`);
+        if (Array.isArray(b.companions) && b.companions.length > 0) {
+          b.companions.forEach(c => lines.push(`   ↳ Acompanhante: ${c.name}${c.doc ? ' (' + c.doc + ')' : ''}`));
+        }
+      });
+      const text = lines.join('\n');
+      const ok = () => showToast('Lista de embarque copiada para o WhatsApp!');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(ok).catch(ok);
+      } else {
+        ok();
+      }
     }
 
     function exportManifestCsv() {
