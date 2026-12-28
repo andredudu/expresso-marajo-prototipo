@@ -1370,6 +1370,7 @@
     .hidden { display: none; }
     .muted { color: var(--muted); font-size: 12px; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 </head>
 <body>
   <header class="hero">
@@ -1695,6 +1696,17 @@
           </div>
         </div>
 
+        <div class="config-grid">
+          <div>
+            <label for="cfg-pix-name">Nome do recebedor Pix</label>
+            <input id="cfg-pix-name" type="text" maxlength="25" value="EXPRESSO MANU" />
+          </div>
+          <div>
+            <label for="cfg-pix-city">Cidade Pix</label>
+            <input id="cfg-pix-city" type="text" maxlength="15" value="BELEM" />
+          </div>
+        </div>
+
         <button class="btn btn-primary" type="button" onclick="saveOperatorConfig()" style="margin-top:12px;">
           Salvar configurações
         </button>
@@ -1837,6 +1849,20 @@
     let FREE_QUOTA = 6;
     let pixKey = 'pix@expressomanu.local';
     let operatorWhatsapp = '';
+    let pixReceiverName = 'EXPRESSO MANU';
+    let pixCity = 'BELEM';
+
+    function normalizeBacenText(str, maxLen, fallback) {
+      const clean = String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^A-Za-z0-9 ]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toUpperCase()
+        .slice(0, maxLen);
+      return clean || fallback;
+    }
     let opTripFilter = 'todas';
 
     function escapeHtml(str) {
@@ -1873,8 +1899,8 @@
       payload += emvField('53', '986');
       if (amount > 0) payload += emvField('54', Number(amount).toFixed(2));
       payload += emvField('58', 'BR');
-      payload += emvField('59', 'EXPRESSO MANU');
-      payload += emvField('60', 'BELEM');
+      payload += emvField('59', normalizeBacenText(pixReceiverName, 25, 'EXPRESSO MANU'));
+      payload += emvField('60', normalizeBacenText(pixCity, 15, 'BELEM'));
       payload += emvField('62', emvField('05', cleanTx));
       payload += '6304';
       return payload + crc16Ccitt(payload);
@@ -1935,6 +1961,8 @@
           freeQuota: FREE_QUOTA,
           pixKey,
           operatorWhatsapp,
+          pixReceiverName,
+          pixCity,
           activeDays,
           trips,
           bookings
@@ -1951,6 +1979,8 @@
         if (typeof data.freeQuota === 'number' && data.freeQuota >= 0) FREE_QUOTA = data.freeQuota;
         if (typeof data.pixKey === 'string' && data.pixKey.trim()) pixKey = data.pixKey.trim();
         if (typeof data.operatorWhatsapp === 'string') operatorWhatsapp = data.operatorWhatsapp.trim();
+        if (typeof data.pixReceiverName === 'string' && data.pixReceiverName.trim()) pixReceiverName = data.pixReceiverName.trim();
+        if (typeof data.pixCity === 'string' && data.pixCity.trim()) pixCity = data.pixCity.trim();
         if (Array.isArray(data.activeDays) && data.activeDays.length === 7) {
           for (let i = 0; i < 7; i++) activeDays[i] = Boolean(data.activeDays[i]);
         }
@@ -2003,44 +2033,31 @@
     }
 
     function buildQrSvg(seedText, size, accentColor) {
-      const cells = 21;
-      const cellSize = size / cells;
-      let hash = 2166136261;
-      for (let i = 0; i < seedText.length; i++) {
-        hash ^= seedText.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-
-      function isFinder(r, c) {
-        return (r < 7 && c < 7) || (r < 7 && c >= cells - 7) || (r >= cells - 7 && c < 7);
-      }
-
-      function finderFilled(r, c) {
-        const lr = r >= cells - 7 ? r - (cells - 7) : r;
-        const lc = c >= cells - 7 ? c - (cells - 7) : c;
-        if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return true;
-        return lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4;
-      }
-
-      let rects = `<rect width="${size}" height="${size}" fill="#ffffff"/>`;
-      for (let r = 0; r < cells; r++) {
-        for (let c = 0; c < cells; c++) {
-          let fill = false;
-          let color = '#071e3d';
-          if (isFinder(r, c)) {
-            fill = finderFilled(r, c);
-            if (r >= 2 && r <= 4 && c >= 2 && c <= 4) color = accentColor;
-          } else {
-            const bit = ((hash >>> ((r * 7 + c * 13) % 24)) ^ (r * 31 + c * 17)) & 3;
-            fill = bit === 0 || bit === 2;
-            if ((r + c) % 5 === 0) color = accentColor;
+      if (typeof window.qrcode === 'function') {
+        try {
+          const qr = window.qrcode(0, 'M');
+          qr.addData(String(seedText || ''));
+          qr.make();
+          const count = qr.getModuleCount();
+          const quiet = 2;
+          const totalModules = count + quiet * 2;
+          const cellSize = size / totalModules;
+          let rects = `<rect width="${size}" height="${size}" fill="#ffffff"/>`;
+          for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+              if (qr.isDark(r, c)) {
+                const x = ((c + quiet) * cellSize).toFixed(2);
+                const y = ((r + quiet) * cellSize).toFixed(2);
+                const w = (cellSize + 0.2).toFixed(2);
+                rects += `<rect x="${x}" y="${y}" width="${w}" height="${w}" fill="#071e3d"/>`;
+              }
+            }
           }
-          if (fill) {
-            rects += `<rect x="${(c * cellSize).toFixed(2)}" y="${(r * cellSize).toFixed(2)}" width="${(cellSize + 0.35).toFixed(2)}" height="${(cellSize + 0.35).toFixed(2)}" rx="1" fill="${color}"/>`;
-          }
-        }
+          return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR Code escaneável">${rects}</svg>`;
+        } catch (e) {}
       }
-      return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR Code">${rects}</svg>`;
+      // Fallback if offline
+      return `<div style="width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#566b82;text-align:center;padding:8px;">Use o código Pix Copia e Cola abaixo</div>`;
     }
 
     function openOperatorArea() {
@@ -2280,6 +2297,8 @@
       FREE_QUOTA = freeVal;
       pixKey = pixVal;
       operatorWhatsapp = waVal;
+      pixReceiverName = normalizeBacenText(document.getElementById('cfg-pix-name').value, 25, 'EXPRESSO MANU');
+      pixCity = normalizeBacenText(document.getElementById('cfg-pix-city').value, 15, 'BELEM');
       saveState();
       renderAll();
       showToast('Configurações da operação salvas!');
@@ -2294,6 +2313,10 @@
       if (pixInput && document.activeElement !== pixInput) pixInput.value = pixKey;
       const waInput = document.getElementById('cfg-wa');
       if (waInput && document.activeElement !== waInput) waInput.value = operatorWhatsapp;
+      const rnInput = document.getElementById('cfg-pix-name');
+      if (rnInput && document.activeElement !== rnInput) rnInput.value = pixReceiverName;
+      const rcInput = document.getElementById('cfg-pix-city');
+      if (rcInput && document.activeElement !== rcInput) rcInput.value = pixCity;
       const optInteira = document.querySelector('#ticket-type option[value="inteira"]');
       if (optInteira) optInteira.textContent = `Inteira — ${brl(FARE)}`;
       const pixKeyEl = document.getElementById('pix-key-display');
