@@ -1627,6 +1627,165 @@
       margin-bottom: 10px;
     }
 
+
+    /* ACESSIBILIDADE DO PASSAGEIRO */
+    .buyer-help {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .help-whatsapp {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 12px;
+      border: 1px solid #0b6337;
+      border-radius: 15px;
+      background: #0f7040;
+      color: #fff;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+    .help-whatsapp:hover { background: #0b6337; }
+    .help-whatsapp-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.14);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .help-whatsapp-text {
+      min-width: 0;
+      font-size: 13.5px;
+      line-height: 1.3;
+      font-weight: 500;
+    }
+    .help-whatsapp-text strong {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 800;
+    }
+    .speech-btn {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border: 1px solid #bfd3e8;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+    .speech-btn:hover, .speech-btn.speaking {
+      background: var(--ocean-soft);
+      border-color: var(--ocean);
+    }
+    .buyer-help .speech-btn {
+      flex: 0 0 112px;
+      flex-direction: column;
+      gap: 2px;
+      padding: 6px 8px;
+      border-radius: 30px;
+      text-align: center;
+      font-size: 13px;
+    }
+    .speech-icon { font-size: 16px; line-height: 1; }
+    .help-whatsapp:focus-visible, .speech-btn:focus-visible {
+      outline: 3px solid var(--navy);
+      outline-offset: 2px;
+    }
+    .bp-featured {
+      background: var(--ocean-soft);
+      border: 1.5px solid #b6d4f2;
+      border-radius: 15px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      color: var(--navy);
+    }
+    .bp-featured-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .bp-featured-seat {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .bp-featured-seat + .bp-featured-seat {
+      border-top: 1px solid #c9def2;
+      padding-top: 8px;
+    }
+    .bp-featured-number {
+      min-width: 56px;
+      height: 54px;
+      padding: 0 7px;
+      border-radius: 11px;
+      background: var(--navy);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 32px;
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .bp-featured-text { min-width: 0; overflow-wrap: anywhere; }
+    .bp-featured-label {
+      display: block;
+      color: var(--navy-mid);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 2px;
+    }
+    .bp-featured-location {
+      display: block;
+      color: var(--navy);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .bp-audio {
+      display: flex;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .bp-audio-only { margin: 0 0 14px; }
+    .bp-audio .speech-btn { box-shadow: none; }
+    @media (max-width: 350px) {
+      .buyer-help { flex-wrap: wrap; }
+      .buyer-help .help-whatsapp { flex-basis: 100%; }
+      .buyer-help .speech-btn {
+        flex: 1 1 100%;
+        flex-direction: row;
+        gap: 6px;
+      }
+    }
+    button.speech-btn.hidden, .bp-audio.hidden { display: none; }
+
     .hidden { display: none; }
     .muted { color: var(--muted); font-size: 12px; }
   </style>
@@ -1680,6 +1839,23 @@
         <div class="step-item active" id="st-1"><span class="step-num">1</span>Viagem</div>
         <div class="step-item" id="st-2"><span class="step-num">2</span>Pix no ato</div>
         <div class="step-item" id="st-3"><span class="step-num">3</span>Bilhete</div>
+      </div>
+
+<div class="buyer-help" id="buyer-help" role="group" aria-label="Ajuda para passageiros">
+        <button class="help-whatsapp" id="btn-help-whatsapp" type="button" onclick="openWhatsAppHelp()">
+          <span class="help-whatsapp-icon" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="2" width="6" height="12" rx="3"/>
+              <path d="M5 10v2a7 7 0 0 0 14 0v-2"/>
+              <path d="M12 19v3"/>
+              <path d="M8 22h8"/>
+            </svg>
+          </span>
+          <span class="help-whatsapp-text">Prefere mandar áudio? <strong>Falar no WhatsApp</strong></span>
+        </button>
+        <button class="speech-btn" id="btn-listen-guide" type="button" data-speech="guide" onclick="toggleSpeech('guide')">
+          <span class="speech-icon" aria-hidden="true">🔊</span><span class="speech-label">Ouvir instruções</span>
+        </button>
       </div>
 
       <!-- ETAPA 1 -->
@@ -2830,6 +3006,7 @@
     }
 
     function setMode(mode) {
+      stopSpeech();
       if (mode === 'operador' && !operatorLoggedIn) {
         mode = 'login';
       }
@@ -2943,6 +3120,7 @@
     }
 
     function setStepUI(step) {
+      stopSpeech();
       document.getElementById('step-select').classList.toggle('hidden', step !== 1);
       document.getElementById('step-pix').classList.toggle('hidden', step !== 2);
       document.getElementById('step-ticket').classList.toggle('hidden', step !== 3);
@@ -2979,6 +3157,7 @@
     function toggleLookupPanel() {
       const panel = document.getElementById('lookup-panel');
       const open = panel.classList.toggle('hidden');
+      if (open) stopSpeech();
       document.getElementById('lookup-arrow').textContent = open ? '▾' : '▴';
     }
 
@@ -3616,6 +3795,221 @@
       '</div>';
     }
 
+    // ===================== AJUDA E ACESSIBILIDADE =====================
+    let displayedTicket = null;
+    let speechSession = 0;
+    let speechActive = null;
+    let speechUtterances = [];
+
+    function speechSupported() {
+      return 'speechSynthesis' in window && !!window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function';
+    }
+
+    function openWhatsAppHelp() {
+      const digits = String(operatorWhatsapp || '').replace(/\D/g, '');
+      if (!digits) {
+        showToast('O operador ainda não cadastrou o número de WhatsApp nas configurações.');
+        return;
+      }
+      const phone = (digits.length === 10 || digits.length === 11) ? '55' + digits : digits;
+      const msg = 'Olá! Preciso de ajuda para reservar uma passagem no Expresso Manu.';
+      window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+    }
+
+    function syncSpeechButtons() {
+      const supported = speechSupported();
+      document.querySelectorAll('[data-speech]').forEach(btn => {
+        const kind = btn.getAttribute('data-speech');
+        const speaking = supported && speechActive === kind;
+        btn.classList.toggle('hidden', !supported);
+        btn.classList.toggle('speaking', speaking);
+        btn.querySelector('.speech-icon').textContent = speaking ? '⏹' : '🔊';
+        btn.querySelector('.speech-label').textContent = speaking ? 'Parar áudio' :
+          (kind === 'ticket' ? 'Ouvir dados do bilhete' : 'Ouvir instruções');
+      });
+      document.querySelectorAll('.bp-audio').forEach(el => el.classList.toggle('hidden', !supported));
+    }
+
+    function stopSpeech() {
+      const wasActive = speechActive !== null;
+      speechSession++;
+      speechActive = null;
+      speechUtterances = [];
+      if ('speechSynthesis' in window && window.speechSynthesis) {
+        try {
+          if (wasActive || window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+          }
+        } catch (e) {}
+      }
+      syncSpeechButtons();
+    }
+
+    function spokenSeat(seat) {
+      const d = describeSeat(seat);
+      if (!d.row) return 'Assento ' + d.code + '.';
+      const digits = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove'];
+      const rows = ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze'];
+      const spoken = d.code.split('').map(c => digits[Number(c)]).join(' ');
+      const position = d.pos.startsWith('Janela') ? d.pos.replace('(esq.)', 'esquerda').replace('(dir.)', 'direita').toLowerCase() : d.pos.replace(' (esq.)', ', do lado esquerdo').replace(' (dir.)', ', do lado direito').toLowerCase();
+      return 'Assento ' + spoken + ', fileira ' + rows[d.row] + ', ' + position + '.';
+    }
+
+    function spokenMoney(value) {
+      const total = Math.max(0, Math.round(Number(value || 0) * 100));
+      const reais = Math.floor(total / 100);
+      const cents = total % 100;
+      const parts = [];
+      if (reais || !cents) parts.push(reais + (reais === 1 ? ' real' : ' reais'));
+      if (cents) parts.push(cents + (cents === 1 ? ' centavo' : ' centavos'));
+      return parts.join(' e ');
+    }
+
+    function ticketSpeech(t) {
+      if (!t) return '';
+      const isIda = t.route ? t.route === 'ida' : String(t.routeLabel || '').startsWith('Icoaraci');
+      const route = isIda ? 'de Icoaraci para a Ilha do Marajó' : 'da Ilha do Marajó para Icoaraci';
+      let date = formatDateBR(t.date);
+      const dm = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(t.date || ''));
+      if (dm) {
+        const months = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+        const day = Number(dm[3]);
+        date = (day === 1 ? 'primeiro' : day) + ' de ' + months[Number(dm[2]) - 1] + ' de ' + Number(dm[1]);
+      }
+      let time = String(t.time || '');
+      const tm = /^(\d{1,2}):(\d{2})/.exec(time);
+      if (tm) {
+        const h = Number(tm[1]), m = Number(tm[2]);
+        time = h + (h === 1 ? ' hora' : ' horas');
+        if (m) time += ' e ' + m + (m === 1 ? ' minuto' : ' minutos');
+      }
+      const parts = [];
+      if (t.status === 'cancelado') parts.push('Atenção: esta reserva foi cancelada.');
+      parts.push('Bilhete de ' + (t.name || 'passageiro') + '.');
+      parts.push('Viagem ' + route + '.');
+      parts.push('Data: ' + date + '.');
+      parts.push('Horário de saída: ' + time + '.');
+      const seats = Array.isArray(t.seats) ? t.seats : [];
+      const companions = Array.isArray(t.companions) ? t.companions : [];
+      seats.forEach((s, i) => {
+        let prefix = '';
+        if (companions.length) {
+          const c = companions[i - 1];
+          const person = i === 0 ? t.name : (c ? (typeof c === 'string' ? c : c.name) : '');
+          if (person) prefix = person + ': ';
+        }
+        parts.push(prefix + spokenSeat(s));
+      });
+      if (t.status !== 'cancelado') parts.push('Mostre este bilhete ou o QR Code na hora do embarque. Boa viagem!');
+      return parts.join(' ');
+    }
+
+    function currentScreenSpeech() {
+      if (!document.getElementById('step-pix').classList.contains('hidden')) {
+        const total = pendingOrder ? spokenMoney(pendingOrder.total) : document.getElementById('pix-amount').textContent;
+        return 'Seu assento está reservado. O valor total é de ' + total + '. ' +
+          'Toque no botão Copiar código Pix Copia e Cola. Depois, abra o aplicativo do seu banco, escolha Pix Copia e Cola e cole o código. ' +
+          'Você também pode usar o aplicativo do banco para ler o QR Code que aparece nesta tela. ' +
+          'Confira o valor antes de pagar. Depois do pagamento, toque em Enviar comprovante no WhatsApp e envie o comprovante dentro de quinze minutos. ' +
+          'Se precisar de ajuda, toque no botão verde do WhatsApp, lá em cima, e mande um áudio.';
+      }
+      if (!document.getElementById('step-ticket').classList.contains('hidden')) {
+        return ticketSpeech(displayedTicket);
+      }
+      return 'Olá! Tudo bem? Para reservar sua passagem no Expresso Manu, comece escolhendo a viagem. ' +
+        'Para a ida, toque em Icoaraci para Marajó. Para a volta, toque em Marajó para Icoaraci. ' +
+        'Depois, escolha a data da viagem e toque no horário que preferir. ' +
+        'Mais abaixo, preencha o nome completo e o documento, que pode ser CPF ou RG. Se alguém for viajar com você, preencha também os dados dessa pessoa. ' +
+        'Se precisar de ajuda, toque no botão verde do WhatsApp, aqui em cima, e mande um áudio. Uma pessoa vai ajudar você.';
+    }
+
+    function toggleSpeech(kind) {
+      if (!speechSupported()) return;
+      if (speechActive === kind) {
+        stopSpeech();
+        return;
+      }
+      stopSpeech();
+      const text = kind === 'ticket' ? ticketSpeech(displayedTicket) : currentScreenSpeech();
+      if (!text) return;
+      const session = ++speechSession;
+      try {
+        const synth = window.speechSynthesis;
+        const voices = typeof synth.getVoices === 'function' ? (synth.getVoices() || []) : [];
+        const brVoices = voices.filter(v => String(v.lang || '').replace('_', '-').toLowerCase() === 'pt-br');
+        const voice = brVoices.find(v => v.localService) || brVoices[0] || null;
+        // Frases curtas evitam interrupções em alguns navegadores durante leituras longas.
+        const chunks = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
+        speechActive = kind;
+        speechUtterances = chunks.map(c => c.trim()).filter(Boolean).map((chunk, i, arr) => {
+          const u = new window.SpeechSynthesisUtterance(chunk);
+          u.lang = 'pt-BR';
+          u.rate = 0.95;
+          u.pitch = 1;
+          if (voice) u.voice = voice;
+          u.onend = () => {
+            if (session !== speechSession) return;
+            if (i === arr.length - 1) {
+              speechActive = null;
+              speechUtterances = [];
+              syncSpeechButtons();
+            }
+          };
+          u.onerror = (event) => {
+            if (session !== speechSession) return;
+            const reason = event && event.error;
+            stopSpeech();
+            if (reason !== 'canceled' && reason !== 'interrupted') {
+              showToast('Não foi possível tocar o áudio neste aparelho. Tente novamente.');
+            }
+          };
+          return u;
+        });
+        syncSpeechButtons();
+        speechUtterances.forEach(u => synth.speak(u));
+      } catch (e) {
+        stopSpeech();
+        showToast('Não foi possível tocar o áudio neste aparelho. Tente novamente.');
+      }
+    }
+
+    function buildFeaturedSeats(seats) {
+      const audio = '<div class="bp-audio' + (seats.length ? '' : ' bp-audio-only') + (speechSupported() ? '' : ' hidden') + '">' +
+        '<button class="speech-btn' + (speechSupported() ? '' : ' hidden') + '" type="button" data-speech="ticket" onclick="toggleSpeech(\'ticket\')">' +
+        '<span class="speech-icon" aria-hidden="true">🔊</span><span class="speech-label">Ouvir dados do bilhete</span></button></div>';
+      if (!seats.length) return audio;
+      return '<div class="bp-featured" role="group" aria-label="Assento em destaque"><ul class="bp-featured-list">' +
+        seats.map(s => {
+          const d = describeSeat(s);
+          return '<li class="bp-featured-seat"><span class="bp-featured-number">' + escapeHtml(d.code) + '</span>' +
+            '<span class="bp-featured-text"><span class="bp-featured-label">Assento</span>' +
+            (d.row ? '<strong class="bp-featured-location">' + escapeHtml(d.short) + '</strong>' : '') +
+            '</span></li>';
+        }).join('') +
+        '</ul>' + audio + '</div>';
+    }
+
+    (function initAccessibility() {
+      syncSpeechButtons();
+      const modals = [...document.querySelectorAll('.modal-backdrop')];
+      const state = new Map(modals.map(m => [m, m.classList.contains('hidden')]));
+      if (typeof MutationObserver === 'function') {
+        const observer = new MutationObserver(() => {
+          let changed = false;
+          modals.forEach(m => {
+            const hidden = m.classList.contains('hidden');
+            if (state.get(m) !== hidden) {
+              state.set(m, hidden);
+              changed = true;
+            }
+          });
+          if (changed) stopSpeech();
+        });
+        modals.forEach(m => observer.observe(m, { attributes: true, attributeFilter: ['class'] }));
+      }
+      window.addEventListener('pagehide', stopSpeech);
+    })();
+
     function viewBookingTicket(id) {
       const b = findBookingById(id);
       if (!b) return;
@@ -3624,6 +4018,8 @@
     }
 
     function showBoardingPass(created) {
+      stopSpeech();
+      displayedTicket = created;
       rememberMyBooking(created);
       lastIssuedCode = created.code;
       const isIda = created.route ? created.route === 'ida' : String(created.routeLabel || '').startsWith('Icoaraci');
@@ -3648,6 +4044,7 @@
           '</div>' +
           '<div class="bp-tear"><div class="bp-tear-line"></div></div>' +
           '<div class="bp-body">' +
+            buildFeaturedSeats(seats) +
             '<div class="bp-grid">' +
               '<div class="bp-field"><span>Passageiro</span><strong>' + escapeHtml(created.name) + '</strong></div>' +
               '<div class="bp-field"><span>Data e saída</span><strong>' + formatDateBR(created.date) + ' · ' + escapeHtml(created.time) + '</strong></div>' +
