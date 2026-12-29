@@ -210,7 +210,53 @@ end $$;
 revoke all on function public.get_trip_availability(date) from public;
 grant execute on function public.get_trip_availability(date) to anon, authenticated;
 
--- 5. create_public_booking blindada (validação no servidor + anti-abuso + código de 8 chars)
+-- 5a. Validador de CPF brasileiro (11 dígitos + dígitos verificadores)
+create or replace function public.is_valid_cpf(p_digits text)
+returns boolean
+language plpgsql
+immutable
+as $$
+declare
+  v_sum integer := 0;
+  v_rem integer;
+  v_i integer;
+begin
+  if p_digits is null or p_digits !~ '^[0-9]{11}$' then
+    return false;
+  end if;
+
+  if p_digits ~ '^([0-9])\1{10}$' then
+    return false;
+  end if;
+
+  for v_i in 1..9 loop
+    v_sum := v_sum + substr(p_digits, v_i, 1)::integer * (11 - v_i);
+  end loop;
+  v_rem := (v_sum * 10) % 11;
+  if v_rem = 10 then v_rem := 0; end if;
+  if v_rem <> substr(p_digits, 10, 1)::integer then
+    return false;
+  end if;
+
+  v_sum := 0;
+  for v_i in 1..10 loop
+    v_sum := v_sum + substr(p_digits, v_i, 1)::integer * (12 - v_i);
+  end loop;
+  v_rem := (v_sum * 10) % 11;
+  if v_rem = 10 then v_rem := 0; end if;
+  if v_rem <> substr(p_digits, 11, 1)::integer then
+    return false;
+  end if;
+
+  return true;
+end;
+$$;
+
+-- 5. create_public_booking v2:
+--    - Bloqueia horários de hoje que já partiram em America/Belem
+--    - Exige documento válido (mínimo 6 dígitos; valida CPF de 11 dígitos) para não-operadores
+--    - Gratuidade pública entra como 'pendente' (expires_at = null) para conferência do operador
+--    - Corrige contagem de lugares com reservas de múltiplos assentos
 create or replace function public.create_public_booking(
   p_trip_id text,
   p_trip_date date,
@@ -232,6 +278,7 @@ declare
   v_cfg public.op_config;
   v_is_op boolean := public.is_operator();
   v_today date := (now() at time zone 'America/Belem')::date;
+  v_dep timestamptz;
   v_name text := trim(coalesce(p_name, ''));
   v_doc text := trim(coalesce(p_doc, ''));
   v_phone text := trim(coalesce(p_phone, ''));
@@ -273,6 +320,15 @@ begin
     raise exception 'Telefone muito longo (máximo de 24 caracteres)';
   end if;
 
+  if not v_is_op then
+    if length(v_doc_digits) < 6 then
+      raise exception 'Informe um CPF ou RG válido (mínimo 6 números).';
+    end if;
+    if length(v_doc_digits) = 11 and not public.is_valid_cpf(v_doc_digits) then
+      raise exception 'CPF inválido. Confira os números digitados.';
+    end if;
+  end if;
+
   if jsonb_typeof(v_companions) <> 'array' then
     raise exception 'Lista de acompanhantes inválida';
   end if;
@@ -308,6 +364,11 @@ begin
   select * into v_trip from public.trips where id = p_trip_id and active = true;
   if not found then
     raise exception 'Saída indisponível';
+  end if;
+
+  v_dep := ((p_trip_date::text || ' ' || v_trip.departure_time || ':00')::timestamp at time zone 'America/Belem');
+  if not v_is_op and v_dep <= now() then
+    raise exception 'Este horário já partiu. Escolha uma saída futura.';
   end if;
 
   select * into v_cfg from public.op_config where id = 1;
@@ -360,12 +421,19 @@ begin
   end if;
 
   select
-    coalesce(sum(case when ticket_type = 'inteira' then qty else 0 end), 0)::integer,
-    coalesce(sum(case when ticket_type = 'gratuidade' then qty else 0 end), 0)::integer,
-    coalesce(array_agg(s.seat) filter (where s.seat is not null), '{}'::text[])
-  into v_paid, v_free, v_occupied
+    coalesce(sum(case when b.ticket_type = 'inteira' then b.qty else 0 end), 0)::integer,
+    coalesce(sum(case when b.ticket_type = 'gratuidade' then b.qty else 0 end), 0)::integer
+  into v_paid, v_free
   from public.bookings b
-  left join lateral unnest(b.seats) as s(seat) on true
+  where b.trip_id = p_trip_id
+    and b.trip_date = p_trip_date
+    and b.status in ('pendente', 'confirmado', 'embarcado');
+
+  select
+    coalesce(array_agg(s.seat) filter (where s.seat is not null), '{}'::text[])
+  into v_occupied
+  from public.bookings b
+  cross join lateral unnest(b.seats) as s(seat)
   where b.trip_id = p_trip_id
     and b.trip_date = p_trip_date
     and b.status in ('pendente', 'confirmado', 'embarcado');
@@ -402,7 +470,7 @@ begin
 
   v_code := 'EXP-' || replace(v_trip.departure_time, ':', '') || '-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8));
   v_total := case when p_ticket_type = 'gratuidade' then 0 else p_qty * v_cfg.fare end;
-  v_status := case when p_ticket_type = 'gratuidade' then 'confirmado' else 'pendente' end;
+  v_status := case when p_ticket_type = 'gratuidade' and v_is_op then 'confirmado' else 'pendente' end;
   v_expires := case when p_ticket_type = 'gratuidade' then null else now() + interval '15 minutes' end;
 
   insert into public.bookings (
@@ -435,6 +503,87 @@ $$;
 
 revoke all on function public.create_public_booking(text, date, text, text, text, jsonb, text, integer, text[]) from public;
 grant execute on function public.create_public_booking(text, date, text, text, text, jsonb, text, integer, text[]) to anon, authenticated;
+
+-- 5b. Aprovação atômica pelo operador (evita venda dupla em Pix vencido e valida lotação)
+create or replace function public.approve_operator_booking(p_booking_id uuid)
+returns public.bookings
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_row public.bookings;
+  v_other_total integer := 0;
+  v_other_seats text[] := '{}';
+begin
+  if not public.is_operator() then
+    raise exception 'Sem permissão de operador';
+  end if;
+
+  select * into v_row
+  from public.bookings
+  where id = p_booking_id;
+
+  if not found then
+    raise exception 'Reserva não encontrada';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtext(v_row.trip_id || ':' || v_row.trip_date::text));
+
+  select * into v_row
+  from public.bookings
+  where id = p_booking_id;
+
+  if v_row.status in ('cancelado', 'embarcado') then
+    raise exception 'Esta reserva não pode mais ser aprovada.';
+  end if;
+
+  if v_row.status = 'confirmado' then
+    return v_row;
+  end if;
+
+  select coalesce(sum(b.qty), 0)::integer
+  into v_other_total
+  from public.bookings b
+  where b.id <> v_row.id
+    and b.trip_id = v_row.trip_id
+    and b.trip_date = v_row.trip_date
+    and (
+      b.status in ('confirmado', 'embarcado')
+      or (b.status = 'pendente' and (b.expires_at is null or b.expires_at > now()))
+    );
+
+  select coalesce(array_agg(s.seat) filter (where s.seat is not null), '{}'::text[])
+  into v_other_seats
+  from public.bookings b
+  cross join lateral unnest(b.seats) as s(seat)
+  where b.id <> v_row.id
+    and b.trip_id = v_row.trip_id
+    and b.trip_date = v_row.trip_date
+    and (
+      b.status in ('confirmado', 'embarcado')
+      or (b.status = 'pendente' and (b.expires_at is null or b.expires_at > now()))
+    );
+
+  if (coalesce(v_row.seats, '{}'::text[]) && coalesce(v_other_seats, '{}'::text[]))
+     or (v_other_total + v_row.qty) > 78 then
+    update public.bookings
+      set status = 'cancelado', updated_at = now()
+      where id = v_row.id;
+    raise exception 'Esta reserva venceu e os assentos já foram ocupados por outro passageiro.';
+  end if;
+
+  update public.bookings
+    set status = 'confirmado', expires_at = null, updated_at = now()
+    where id = v_row.id
+    returning * into v_row;
+
+  return v_row;
+end;
+$$;
+
+revoke all on function public.approve_operator_booking(uuid) from public;
+grant execute on function public.approve_operator_booking(uuid) to authenticated;
 
 -- 6. Consulta pública LGPD: exige código + últimos 4 dígitos do documento e não expõe telefone/CPF completo
 drop function if exists public.lookup_public_booking(text);
