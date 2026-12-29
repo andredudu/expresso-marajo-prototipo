@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://ckkicwlzvtfueelqnjwb.supabase.co wss://ckkicwlzvtfueelqnjwb.supabase.co https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <title>Expresso Manu · Icoaraci–Marajó</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1789,8 +1790,8 @@
     .hidden { display: none; }
     .muted { color: var(--muted); font-size: 12px; }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" integrity="sha384-lQXOAyZwHXE55JFyrOMB7nY2Wv+m5ZWNtJcHrd1rceRQXAYNLak8ukN5TjBTcIwz" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 </head>
 <body>
   <header class="hero">
@@ -1867,7 +1868,8 @@
           </button>
           <div id="lookup-panel" class="hidden">
             <div class="lookup-row">
-              <input id="lookup-query" type="text" placeholder="Código (ex.: EXP-1000-041) ou CPF" onkeydown="if(event.key==='Enter') runBookingLookup()" />
+              <input id="lookup-code" type="text" maxlength="24" autocapitalize="characters" placeholder="Código da reserva (ex.: EXP-1000-5B1D)" style="grid-column:1 / -1;" onkeydown="if(event.key==='Enter') runBookingLookup()" />
+              <input id="lookup-doc-last4" type="text" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="Últimos 4 dígitos do CPF/RG" onkeydown="if(event.key==='Enter') runBookingLookup()" />
               <button class="chip-btn primary" type="button" onclick="runBookingLookup()" style="height:44px; padding:0 14px;">Buscar</button>
             </div>
             <div id="lookup-result"></div>
@@ -1927,16 +1929,16 @@
           </div>
 
           <label for="passenger-name">Nome completo do passageiro</label>
-          <input id="passenger-name" type="text" placeholder="Ex.: Ana Paula Souza" />
+          <input id="passenger-name" type="text" maxlength="120" placeholder="Ex.: Ana Paula Souza" />
 
           <div class="form-grid">
             <div>
               <label for="passenger-doc">CPF ou RG (lista de embarque)</label>
-              <input id="passenger-doc" type="text" placeholder="Ex.: 000.000.000-00" />
+              <input id="passenger-doc" type="text" maxlength="24" placeholder="Ex.: 000.000.000-00" />
             </div>
             <div>
               <label for="passenger-phone">WhatsApp (opcional)</label>
-              <input id="passenger-phone" type="tel" placeholder="(91) 99999-0000" />
+              <input id="passenger-phone" type="tel" maxlength="24" placeholder="(91) 99999-0000" />
             </div>
           </div>
 
@@ -2242,12 +2244,12 @@
       <select id="cs-trip"></select>
 
       <label for="cs-name">Nome do passageiro</label>
-      <input id="cs-name" type="text" placeholder="Ex.: João da Silva" />
+      <input id="cs-name" type="text" maxlength="120" placeholder="Ex.: João da Silva" />
 
       <div class="config-grid">
         <div>
           <label for="cs-doc">CPF ou RG</label>
-          <input id="cs-doc" type="text" placeholder="Opcional" />
+          <input id="cs-doc" type="text" maxlength="24" placeholder="Opcional" />
         </div>
         <div>
           <label for="cs-type">Tipo</label>
@@ -2446,16 +2448,27 @@
       return (el && el.value) || todayIsoLocal();
     }
 
+    const bookingDocLast4Map = {};
+    let lastLookupDocLast4 = '';
+
+    function extractLast4Digits(doc) {
+      const digits = String(doc || '').replace(/\D/g, '');
+      return digits.length >= 4 ? digits.slice(-4) : '';
+    }
+
     function friendlyError(err, fallback) {
+      const generic = fallback || 'Não foi possível concluir agora. Tente novamente em instantes.';
       const msg = String((err && (err.message || err.error_description || err.msg)) || '');
-      if (!msg) return fallback;
+      if (!msg) return generic;
       if (/Failed to fetch|NetworkError|Load failed|network/i.test(msg)) {
         return 'Sem conexão com o servidor. Verifique sua internet e tente novamente.';
       }
-      if (/permission denied/i.test(msg)) {
-        return 'O servidor recusou o acesso aos dados. Avise o responsável pelo sistema.';
+      if (/permission denied|row-level security/i.test(msg)) {
+        return 'Acesso não autorizado para esta ação.';
       }
-      return msg.replace(/^.*?(Quantidade inválida|Saída indisponível|Não há vagas suficientes nesta saída|Cota de gratuidade esgotada nesta saída|Reserva não encontrada|Cancelamento gratuito permitido somente até 24h antes da saída).*$/s, '$1');
+      const known = msg.match(/(Quantidade inválida|Tipo de passagem inválido|Nome do passageiro inválido \(2 a 120 caracteres\)|Documento muito longo \(máximo de 24 caracteres\)|Telefone muito longo \(máximo de 24 caracteres\)|Lista de acompanhantes inválida|Número de acompanhantes excede a quantidade reservada|Dados de acompanhantes excedem o limite permitido|Não é possível reservar para uma data que já passou|Reservas abertas somente para os próximos 90 dias|Para mais de 10 lugares, fale com o operador no WhatsApp|Limite de até 2 gratuidades por reserva online|Saída indisponível|Não há operação neste dia da semana|Este documento já possui gratuidade ativa nesta saída|Você já possui reservas pendentes de pagamento para esta data\. Conclua ou cancele uma delas antes de criar outra\.|Não há vagas suficientes nesta saída|Cota de gratuidade esgotada nesta saída|Reserva não encontrada|Código ou documento não conferem|Cancelamento gratuito permitido somente até 24h antes da saída)/);
+      if (known) return known[1];
+      return generic;
     }
 
     function mapBooking(row) {
@@ -2464,8 +2477,11 @@
       if (typeof companions === 'string') {
         try { companions = JSON.parse(companions); } catch (e) { companions = []; }
       }
+      if ((!Array.isArray(companions) || companions.length === 0) && Array.isArray(row.companion_names) && row.companion_names.length > 0) {
+        companions = row.companion_names.map(n => ({ name: String(n || 'Acompanhante'), doc: '' }));
+      }
       return {
-        id: row.id,
+        id: row.id || null,
         code: row.code,
         tripId: row.trip_id,
         route: row.route,
@@ -2473,8 +2489,8 @@
         date: String(row.trip_date || '').slice(0, 10),
         time: row.departure_time,
         name: row.passenger_name,
-        doc: row.passenger_doc,
-        phone: row.passenger_phone,
+        doc: row.passenger_doc_masked || row.passenger_doc || '',
+        phone: row.passenger_phone || '',
         companions: Array.isArray(companions) ? companions : [],
         type: row.ticket_type,
         qty: Number(row.qty) || 1,
@@ -2769,7 +2785,17 @@
       if (/email not confirmed/i.test(msg)) return 'Este e-mail ainda não foi confirmado no cadastro.';
       if (/rate limit|too many/i.test(msg)) return 'Muitas tentativas. Aguarde alguns minutos e tente novamente.';
       if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return 'Sem conexão com o servidor. Verifique sua internet.';
-      return msg || 'Não foi possível entrar. Tente novamente.';
+      return 'Não foi possível concluir agora. Tente novamente em instantes.';
+    }
+
+    async function verifyIsOperator() {
+      if (!sb) return false;
+      try {
+        const { data, error } = await sb.rpc('is_operator');
+        return !error && data === true;
+      } catch (e) {
+        return false;
+      }
     }
 
     async function submitOperatorLogin() {
@@ -2806,6 +2832,15 @@
           } else {
             errEl.textContent = translateAuthError(error);
           }
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const allowed = await verifyIsOperator();
+        if (!allowed) {
+          try { await sb.auth.signOut(); } catch (e) {}
+          operatorLoggedIn = false;
+          operatorEmail = '';
+          errEl.textContent = 'Esta conta não tem permissão de operador.';
           errEl.classList.remove('hidden');
           return;
         }
@@ -2909,17 +2944,26 @@
             ? 'A nova senha precisa ser diferente da senha atual.'
             : /session|expired|token/i.test(m)
               ? 'O link de redefinição expirou. Peça um novo link em "Esqueci minha senha".'
-              : ('Não foi possível salvar a nova senha. ' + m);
+              : 'Não foi possível concluir agora. Tente novamente em instantes.';
           errEl.classList.remove('hidden');
           return;
         }
+        const allowed = await verifyIsOperator();
         recoveryMode = false;
-        operatorLoggedIn = true;
-        operatorEmail = (data && data.user && data.user.email) || operatorEmail;
         document.getElementById('new-pass').value = '';
         document.getElementById('new-pass-confirm').value = '';
         closeRecoveryModal();
         try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+        if (!allowed) {
+          try { await sb.auth.signOut(); } catch (e) {}
+          operatorLoggedIn = false;
+          operatorEmail = '';
+          setMode('login');
+          showToast('Esta conta não tem permissão de operador.');
+          return;
+        }
+        operatorLoggedIn = true;
+        operatorEmail = (data && data.user && data.user.email) || operatorEmail;
         setMode('operador');
         showToast('Senha atualizada com sucesso!');
         await refreshLiveData();
@@ -2977,13 +3021,34 @@
           return;
         }
         if (recoveryMode) return;
+        if (session && session.user) {
+          verifyIsOperator().then(async allowed => {
+            if (!allowed) {
+              try { await sb.auth.signOut(); } catch (e) {}
+              operatorLoggedIn = false;
+              operatorEmail = '';
+              updateSessionEmail();
+              if (currentMode === 'operador') setMode('passageiro');
+              showToast('Esta conta não tem permissão de operador.');
+              return;
+            }
+            const was = operatorLoggedIn;
+            operatorLoggedIn = true;
+            operatorEmail = session.user.email || '';
+            updateSessionEmail();
+            if (!was) {
+              if (currentMode === 'login') setMode('operador');
+              refreshLiveData({ silent: true });
+            }
+          });
+          return;
+        }
         const was = operatorLoggedIn;
-        operatorLoggedIn = !!(session && session.user);
-        operatorEmail = session && session.user ? (session.user.email || '') : '';
+        operatorLoggedIn = false;
+        operatorEmail = '';
         updateSessionEmail();
-        if (operatorLoggedIn !== was) {
-          if (operatorLoggedIn && currentMode === 'login') setMode('operador');
-          if (!operatorLoggedIn && currentMode === 'operador') setMode('passageiro');
+        if (was) {
+          if (currentMode === 'operador') setMode('passageiro');
           refreshLiveData({ silent: true });
         }
       });
@@ -2992,9 +3057,17 @@
         const session = data && data.session;
         if (recoveryMode && session) {
           openRecoveryModal();
-        } else if (!recoveryMode) {
-          operatorLoggedIn = !!(session && session.user);
-          operatorEmail = session && session.user ? (session.user.email || '') : '';
+        } else if (!recoveryMode && session && session.user) {
+          const allowed = await verifyIsOperator();
+          if (allowed) {
+            operatorLoggedIn = true;
+            operatorEmail = session.user.email || '';
+          } else {
+            try { await sb.auth.signOut(); } catch (e) {}
+            operatorLoggedIn = false;
+            operatorEmail = '';
+            showToast('Esta conta não tem permissão de operador.');
+          }
         }
       } catch (e) {}
       authReady = true;
@@ -3162,10 +3235,11 @@
     }
 
     async function runBookingLookup() {
-      const q = (document.getElementById('lookup-query').value || '').trim();
+      const code = (document.getElementById('lookup-code').value || '').trim().toUpperCase();
+      const last4 = (document.getElementById('lookup-doc-last4').value || '').replace(/\D/g, '').slice(0, 4);
       const out = document.getElementById('lookup-result');
-      if (!q) {
-        out.innerHTML = '<div class="lookup-result">Digite o código da reserva (ex.: EXP-1000-041) ou CPF.</div>';
+      if (!code) {
+        out.innerHTML = '<div class="lookup-result">Digite o código da reserva (ex.: EXP-1000-5B1D) e os últimos 4 dígitos do CPF/RG.</div>';
         return;
       }
       if (!sb) {
@@ -3175,7 +3249,7 @@
       out.innerHTML = '<div class="lookup-result muted">Buscando…</div>';
       let rows = [];
       try {
-        const res = await sb.rpc('lookup_public_booking', { p_query: q });
+        const res = await sb.rpc('lookup_public_booking', { p_code: code, p_doc_last4: last4 });
         if (res.error) {
           out.innerHTML = '<div class="lookup-result">' + escapeHtml(friendlyError(res.error, 'Não foi possível consultar agora. Tente novamente.')) + '</div>';
           return;
@@ -3185,10 +3259,14 @@
         out.innerHTML = '<div class="lookup-result">' + escapeHtml(friendlyError(e, 'Não foi possível consultar agora. Tente novamente.')) + '</div>';
         return;
       }
+      lastLookupDocLast4 = last4;
       lookupResults = rows;
-      rows.forEach(rememberMyBooking);
+      rows.forEach(b => {
+        if (last4) bookingDocLast4Map[b.code] = last4;
+        rememberMyBooking(b);
+      });
       if (rows.length === 0) {
-        out.innerHTML = '<div class="lookup-result">Nenhuma reserva encontrada com esse código ou documento.</div>';
+        out.innerHTML = '<div class="lookup-result">Nenhuma reserva encontrada. Confira o código e os últimos 4 dígitos do CPF/RG.</div>';
         return;
       }
       const labels = { pendente: 'Aguardando aprovação do Pix', confirmado: 'Confirmado', embarcado: 'Embarcado', cancelado: 'Cancelado' };
@@ -3203,9 +3281,9 @@
           '</div>' +
           '<div class="muted">' + escapeHtml(b.code) + ' · ' + escapeHtml(b.routeLabel) + ' · ' + formatDateBR(b.date) + ' às ' + escapeHtml(b.time) + ' · Assento(s) ' + escapeHtml(b.seats.join(', ')) + '</div>' +
           '<div class="small-actions">' +
-            ((b.status === 'confirmado' || b.status === 'embarcado') ? '<button class="btn-xs approve" type="button" onclick="showLookupTicket(' + i + ')">Abrir bilhete (QR Code)</button>' : '') +
-            (b.status === 'pendente' && !expiredPending ? '<button class="btn-xs approve" type="button" onclick="showLookupPix(' + i + ')">Ver Pix desta reserva</button>' : '') +
-            (!expiredPending && (b.status === 'pendente' || b.status === 'confirmado') ? (canPassengerCancel(b) ? '<button class="btn-xs cancel" type="button" onclick="cancelPublicByCode(\'' + escapeHtml(b.code) + '\', true)">Cancelar (regra 24h)</button>' : '<span class="muted" style="padding:4px 0;">Prazo de cancelamento (24h) encerrado</span>') : '') +
+            ((b.status === 'confirmado' || b.status === 'embarcado') ? '<button class="btn-xs approve" type="button" data-action="show-lookup-ticket" data-index="' + i + '">Abrir bilhete (QR Code)</button>' : '') +
+            (b.status === 'pendente' && !expiredPending ? '<button class="btn-xs approve" type="button" data-action="show-lookup-pix" data-index="' + i + '">Ver Pix desta reserva</button>' : '') +
+            (!expiredPending && (b.status === 'pendente' || b.status === 'confirmado') ? (canPassengerCancel(b) ? '<button class="btn-xs cancel" type="button" data-action="cancel-public" data-code="' + escapeHtml(b.code) + '">Cancelar (regra 24h)</button>' : '<span class="muted" style="padding:4px 0;">Prazo de cancelamento (24h) encerrado</span>') : '') +
           '</div>' +
         '</div>';
       }).join('');
@@ -3319,10 +3397,10 @@
             '<div class="companion-title">Passageiro ' + i + ' (acompanhante)</div>' +
             '<div class="form-grid">' +
               '<div>' +
-                '<input id="comp-name-' + i + '" type="text" placeholder="Nome completo" value="' + escapeHtml(prev.name) + '" />' +
+                '<input id="comp-name-' + i + '" type="text" maxlength="120" placeholder="Nome completo" value="' + escapeHtml(prev.name) + '" />' +
               '</div>' +
               '<div>' +
-                '<input id="comp-doc-' + i + '" type="text" placeholder="CPF ou RG" value="' + escapeHtml(prev.doc) + '" />' +
+                '<input id="comp-doc-' + i + '" type="text" maxlength="24" placeholder="CPF ou RG" value="' + escapeHtml(prev.doc) + '" />' +
               '</div>' +
             '</div>' +
           '</div>';
@@ -3340,7 +3418,8 @@
       const left = Math.max(1, CAPACITY - (t.paid + t.free));
       const type = document.getElementById('ticket-type').value;
       const freeLeft = Math.max(1, FREE_QUOTA - t.free);
-      const maxAllowed = type === 'gratuidade' ? Math.min(left, freeLeft) : left;
+      const publicCap = operatorLoggedIn ? CAPACITY : (type === 'gratuidade' ? 2 : 10);
+      const maxAllowed = type === 'gratuidade' ? Math.min(left, freeLeft, publicCap) : Math.min(left, publicCap);
       qty = Math.max(1, Math.min(maxAllowed, qty + delta));
       if (selectedSeats.length > qty) selectedSeats = selectedSeats.slice(0, qty);
       document.getElementById('qty-display').textContent = qty === 1 ? '1 passageiro' : qty + ' passageiros';
@@ -3395,7 +3474,7 @@
               if (isOccupied) cls += ' occupied';
               else if (isSelected) cls += ' selected';
               else if (isFreeArea) cls += ' free-quota';
-              html += '<button class="' + cls + '" type="button" ' + (isOccupied ? 'disabled' : 'onclick="toggleSeat(\'' + numStr + '\')"') + '>' + numStr + '</button>';
+              html += '<button class="' + cls + '" type="button" ' + (isOccupied ? 'disabled' : 'data-action="toggle-seat" data-seat="' + numStr + '"') + '>' + numStr + '</button>';
               seatNum++;
             }
           }
@@ -3437,7 +3516,7 @@
         const left = CAPACITY - used;
         const pct = Math.round((used / CAPACITY) * 100);
         const active = t.id === selectedTripId ? 'active' : '';
-        return '<button class="time-card ' + active + '" type="button" onclick="selectTrip(\'' + escapeHtml(t.id) + '\')">' +
+        return '<button class="time-card ' + active + '" type="button" data-action="select-trip" data-trip-id="' + escapeHtml(t.id) + '">' +
             '<div class="time-top">' +
               '<span class="time-hour">' + escapeHtml(t.time) + '</span>' +
               '<span class="seats-badge ' + (left <= 12 ? 'low' : '') + '">' + left + ' livres</span>' +
@@ -3557,6 +3636,8 @@
           showToast('A reserva não retornou confirmação. Consulte seu bilhete antes de tentar de novo.');
           return;
         }
+        const createdLast4 = extractLast4Digits(doc);
+        if (createdLast4) bookingDocLast4Map[created.code] = createdLast4;
         rememberMyBooking(created);
         selectedSeats = [];
 
@@ -3771,7 +3852,7 @@
             '>' + d.code + '</span>';
         }
         mapHtml =
-          '<button type="button" class="bp-seat-toggle" aria-expanded="false" aria-controls="bp-cabin-map" onclick="toggleTicketSeatMap(this)">' +
+          '<button type="button" class="bp-seat-toggle" aria-expanded="false" aria-controls="bp-cabin-map" data-action="toggle-ticket-seat-map">' +
             '<span class="bp-seat-toggle-label">Ver meu assento no barco</span>' +
             '<span class="bp-seat-toggle-arrow" aria-hidden="true">▾</span>' +
           '</button>' +
@@ -3975,7 +4056,7 @@
 
     function buildFeaturedSeats(seats) {
       const audio = '<div class="bp-audio' + (seats.length ? '' : ' bp-audio-only') + (speechSupported() ? '' : ' hidden') + '">' +
-        '<button class="speech-btn' + (speechSupported() ? '' : ' hidden') + '" type="button" data-speech="ticket" onclick="toggleSpeech(\'ticket\')">' +
+        '<button class="speech-btn' + (speechSupported() ? '' : ' hidden') + '" type="button" data-speech="ticket" data-action="toggle-speech">' +
         '<span class="speech-icon" aria-hidden="true">🔊</span><span class="speech-label">Ouvir dados do bilhete</span></button></div>';
       if (!seats.length) return audio;
       return '<div class="bp-featured" role="group" aria-label="Assento em destaque"><ul class="bp-featured-list">' +
@@ -4074,16 +4155,28 @@
 
     async function cancelPublicByCode(code, fromLookup, silent) {
       if (!sb || !code) return;
+      const existing = myBookings.find(x => x.code === code) || lookupResults.find(x => x.code === code) || null;
+      let docLast4 = bookingDocLast4Map[code] || (fromLookup ? lastLookupDocLast4 : '') || (existing ? extractLast4Digits(existing.doc) : '');
+      const hasDoc = !!(existing && existing.doc && existing.doc !== 'Não informado');
+      if (hasDoc && docLast4.length !== 4) {
+        const entered = prompt('Informe os últimos 4 dígitos do CPF/RG usado na reserva para confirmar o cancelamento:');
+        if (entered === null) return;
+        docLast4 = extractLast4Digits(entered);
+        if (docLast4.length !== 4) {
+          showToast('Informe os 4 últimos dígitos numéricos do documento.');
+          return;
+        }
+      }
       try {
-        const res = await sb.rpc('cancel_public_booking', { p_code: code });
+        const res = await sb.rpc('cancel_public_booking', { p_code: code, p_doc_last4: docLast4 || '' });
         if (res.error) {
-          // Mensagem exata do servidor (ex.: regra das 24h)
           showToast(friendlyError(res.error, 'Não foi possível cancelar a reserva.'));
           return;
         }
-        const raw = Array.isArray(res.data) ? res.data[0] : res.data;
-        const updated = mapBooking(raw);
-        if (updated) rememberMyBooking(updated);
+        if (existing) {
+          existing.status = 'cancelado';
+          rememberMyBooking(existing);
+        }
         if (lastIssuedCode === code) document.getElementById('btn-cancel-issued').classList.add('hidden');
         if (!silent) showToast('Reserva ' + code + ' cancelada e vaga devolvida.');
         else showToast('Reserva pendente cancelada e vaga devolvida.');
@@ -4331,6 +4424,12 @@
       window.open(waUrl, '_blank', 'noopener,noreferrer');
     }
 
+    function sanitizeCsvCell(val) {
+      let s = String(val == null ? '' : val);
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+
     function exportManifestCsv() {
       const header = ['Codigo', 'Passageiro', 'Documento', 'WhatsApp', 'Acompanhantes', 'Trecho', 'Data', 'Horario', 'Tipo', 'Qtd', 'Assentos', 'Valor_BRL', 'Status'];
       const lines = [header.join(';')];
@@ -4340,19 +4439,19 @@
           ? b.companions.map(c => c.doc ? c.name + ' (' + c.doc + ')' : c.name).join(' | ')
           : '';
         lines.push([
-          b.code,
-          '"' + String(b.name || '').replace(/"/g, '""') + '"',
-          '"' + String(b.doc || '').replace(/"/g, '""') + '"',
-          '"' + String(b.phone || '').replace(/"/g, '""') + '"',
-          '"' + compStr.replace(/"/g, '""') + '"',
-          b.routeLabel,
-          b.date,
-          b.time,
-          b.type,
+          sanitizeCsvCell(b.code),
+          sanitizeCsvCell(b.name),
+          sanitizeCsvCell(b.doc),
+          sanitizeCsvCell(b.phone),
+          sanitizeCsvCell(compStr),
+          sanitizeCsvCell(b.routeLabel),
+          sanitizeCsvCell(b.date),
+          sanitizeCsvCell(b.time),
+          sanitizeCsvCell(b.type),
           b.qty,
-          b.seats.join('-'),
+          sanitizeCsvCell(b.seats.join('-')),
           Number(b.total || 0).toFixed(2),
-          b.status
+          sanitizeCsvCell(b.status)
         ].join(';'));
       });
       const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -4412,7 +4511,7 @@
       const daysGrid = document.getElementById('op-days-grid');
       if (daysGrid) {
         daysGrid.innerHTML = DAY_LABELS.map((lbl, idx) =>
-          '<button class="day-pill ' + (activeDays[idx] ? 'active' : '') + '" type="button" onclick="toggleOperatingDay(' + idx + ')">' + lbl + '</button>'
+          '<button class="day-pill ' + (activeDays[idx] ? 'active' : '') + '" type="button" data-action="toggle-operating-day" data-day="' + idx + '">' + lbl + '</button>'
         ).join('');
       }
 
@@ -4428,8 +4527,8 @@
                   '<div class="muted">' + (t.active ? 'Ativo na loja' : 'Pausado') + ' · ' + (t.paid + t.free) + '/' + CAPACITY + ' ocupados</div>' +
                 '</div>' +
                 '<div class="small-actions" style="margin-top:0;">' +
-                  '<button class="btn-xs ' + (t.active ? 'secondary' : 'ok') + '" type="button" onclick="toggleTripActive(\'' + escapeHtml(t.id) + '\')">' + (t.active ? 'Pausar' : 'Ativar') + '</button>' +
-                  '<button class="btn-xs cancel" type="button" onclick="removeTrip(\'' + escapeHtml(t.id) + '\')">Remover</button>' +
+                  '<button class="btn-xs ' + (t.active ? 'secondary' : 'ok') + '" type="button" data-action="toggle-trip-active" data-trip-id="' + escapeHtml(t.id) + '">' + (t.active ? 'Pausar' : 'Ativar') + '</button>' +
+                  '<button class="btn-xs cancel" type="button" data-action="remove-trip" data-trip-id="' + escapeHtml(t.id) + '">Remover</button>' +
                 '</div>' +
               '</div>'
             ).join('');
@@ -4451,7 +4550,7 @@
         bannerEl.innerHTML = pendingCount > 0 ?
           '<div class="pending-banner">' +
             '<div><strong>' + pendingCount + ' Pix aguardando conferência</strong><br/>Confira no app do banco e aprove em 1 clique.</div>' +
-            '<button class="btn-xs approve" type="button" onclick="setOpFilter(\'pendente\')">Ver fila</button>' +
+            '<button class="btn-xs approve" type="button" data-action="set-op-filter" data-filter="pendente">Ver fila</button>' +
           '</div>'
          : '';
       }
@@ -4499,15 +4598,15 @@
                 '</div>' +
                 (b.status === 'pendente' ?
                   '<div class="small-actions">' +
-                    '<button class="btn-xs approve" type="button" onclick="approvePendingPix(\'' + id + '\')">✓ Aprovar Pix</button>' +
-                    '<button class="btn-xs cancel" type="button" onclick="cancelBooking(\'' + id + '\')">Recusar / Expirar</button>' +
+                    '<button class="btn-xs approve" type="button" data-action="approve-pix" data-booking-id="' + id + '">✓ Aprovar Pix</button>' +
+                    '<button class="btn-xs cancel" type="button" data-action="cancel-booking" data-booking-id="' + id + '">Recusar / Expirar</button>' +
                   '</div>'
                  : '') +
                 (b.status === 'confirmado' ?
                   '<div class="small-actions">' +
-                    '<button class="btn-xs ok" type="button" onclick="markBoarded(\'' + id + '\')">Confirmar embarque</button>' +
-                    '<button class="btn-xs secondary" type="button" onclick="viewBookingTicket(\'' + id + '\')">Ver bilhete</button>' +
-                    '<button class="btn-xs cancel" type="button" onclick="cancelBooking(\'' + id + '\')">Cancelar (24h)</button>' +
+                    '<button class="btn-xs ok" type="button" data-action="mark-boarded" data-booking-id="' + id + '">Confirmar embarque</button>' +
+                    '<button class="btn-xs secondary" type="button" data-action="view-booking-ticket" data-booking-id="' + id + '">Ver bilhete</button>' +
+                    '<button class="btn-xs cancel" type="button" data-action="cancel-booking" data-booking-id="' + id + '">Cancelar (24h)</button>' +
                   '</div>'
                  : '') +
               '</div>';
@@ -4554,6 +4653,27 @@
         if (badgeEl) badgeEl.classList.add('hidden');
       }
     }
+
+    document.addEventListener('click', (event) => {
+      const btn = event.target && event.target.closest ? event.target.closest('[data-action]') : null;
+      if (!btn || btn.disabled) return;
+      const action = btn.dataset.action;
+      if (action === 'select-trip') selectTrip(btn.dataset.tripId);
+      else if (action === 'toggle-seat') toggleSeat(btn.dataset.seat);
+      else if (action === 'show-lookup-ticket') showLookupTicket(Number(btn.dataset.index));
+      else if (action === 'show-lookup-pix') showLookupPix(Number(btn.dataset.index));
+      else if (action === 'cancel-public') cancelPublicByCode(btn.dataset.code, true);
+      else if (action === 'toggle-ticket-seat-map') toggleTicketSeatMap(btn);
+      else if (action === 'toggle-speech') toggleSpeech(btn.dataset.speech || 'ticket');
+      else if (action === 'toggle-operating-day') toggleOperatingDay(Number(btn.dataset.day));
+      else if (action === 'toggle-trip-active') toggleTripActive(btn.dataset.tripId);
+      else if (action === 'remove-trip') removeTrip(btn.dataset.tripId);
+      else if (action === 'set-op-filter') setOpFilter(btn.dataset.filter);
+      else if (action === 'approve-pix') approvePendingPix(btn.dataset.bookingId);
+      else if (action === 'cancel-booking') cancelBooking(btn.dataset.bookingId);
+      else if (action === 'mark-boarded') markBoarded(btn.dataset.bookingId);
+      else if (action === 'view-booking-ticket') viewBookingTicket(btn.dataset.bookingId);
+    });
 
     renderAll();
 
