@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#071e3d"/>
@@ -10,7 +10,7 @@
       <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.95"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="100%" height="100%" fill="url(#bg)"/>
   <!-- Subtle decorative halo -->
   <circle cx="256" cy="210" r="145" fill="#ffffff" fill-opacity="0.06"/>
   <!-- Sleek express boat silhouette -->
