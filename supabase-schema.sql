@@ -94,19 +94,38 @@ language sql
 security definer
 set search_path = public
 as $$
+  with active as (
+    select b.trip_id, b.ticket_type, b.qty, b.seats
+    from public.bookings b
+    where b.trip_date = p_date
+      and (
+        b.status in ('confirmado', 'embarcado')
+        or (b.status = 'pendente' and (b.expires_at is null or b.expires_at > now()))
+      )
+  ),
+  counts as (
+    select
+      trip_id,
+      coalesce(sum(case when ticket_type = 'inteira' then qty else 0 end), 0)::integer as paid_count,
+      coalesce(sum(case when ticket_type = 'gratuidade' then qty else 0 end), 0)::integer as free_count
+    from active
+    group by trip_id
+  ),
+  seats_agg as (
+    select
+      a.trip_id,
+      coalesce(array_agg(distinct s.seat order by s.seat), '{}'::text[]) as occupied_seats
+    from active a
+    cross join lateral unnest(a.seats) as s(seat)
+    group by a.trip_id
+  )
   select
-    b.trip_id,
-    coalesce(sum(case when b.ticket_type = 'inteira' then b.qty else 0 end), 0)::integer as paid_count,
-    coalesce(sum(case when b.ticket_type = 'gratuidade' then b.qty else 0 end), 0)::integer as free_count,
-    coalesce(array_agg(s.seat) filter (where s.seat is not null), '{}'::text[]) as occupied_seats
-  from public.bookings b
-  left join lateral unnest(b.seats) as s(seat) on true
-  where b.trip_date = p_date
-    and (
-      b.status in ('confirmado', 'embarcado')
-      or (b.status = 'pendente' and (b.expires_at is null or b.expires_at > now()))
-    )
-  group by b.trip_id;
+    c.trip_id,
+    c.paid_count,
+    c.free_count,
+    coalesce(sa.occupied_seats, '{}'::text[]) as occupied_seats
+  from counts c
+  left join seats_agg sa on sa.trip_id = c.trip_id;
 $$;
 
 -- ============================================================
@@ -515,6 +534,8 @@ declare
   v_row public.bookings;
   v_other_total integer := 0;
   v_other_seats text[] := '{}';
+  v_cfg public.op_config;
+  v_other_free integer := 0;
 begin
   if not public.is_operator() then
     raise exception 'Sem permissão de operador';
@@ -571,6 +592,27 @@ begin
       set status = 'cancelado', updated_at = now()
       where id = v_row.id;
     raise exception 'Esta reserva venceu e os assentos já foram ocupados por outro passageiro.';
+  end if;
+
+  -- v3: reconfere a cota de gratuidade no momento da aprovação
+  -- (ex.: operador reduziu a cota depois que os pedidos entraram)
+  if v_row.ticket_type = 'gratuidade' then
+    select * into v_cfg from public.op_config where id = 1;
+    select coalesce(sum(b.qty), 0)::integer
+    into v_other_free
+    from public.bookings b
+    where b.id <> v_row.id
+      and b.trip_id = v_row.trip_id
+      and b.trip_date = v_row.trip_date
+      and b.ticket_type = 'gratuidade'
+      and (
+        b.status in ('confirmado', 'embarcado')
+        or (b.status = 'pendente' and (b.expires_at is null or b.expires_at > now()))
+      );
+
+    if (coalesce(v_other_free, 0) + v_row.qty) > coalesce(v_cfg.free_quota, 0) then
+      raise exception 'Cota de gratuidade já atingida para esta saída.';
+    end if;
   end if;
 
   update public.bookings
