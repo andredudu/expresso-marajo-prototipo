@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071e3d"/>
+      <stop offset="55%" stop-color="#0b3b73"/>
+      <stop offset="100%" stop-color="#0e7490"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- Subtle decorative halo -->
+  <circle cx="256" cy="210" r="145" fill="#ffffff" fill-opacity="0.06"/>
+  <!-- Sleek express boat silhouette -->
+  <g transform="translate(0, 10)">
+    <!-- Cabin -->
+    <path d="M150 232 L188 168 Q196 156 210 156 L308 156 Q324 156 334 168 L368 232 Z" fill="#ffffff" fill-opacity="0.96"/>
+    <!-- Cabin windows -->
+    <path d="M198 182 L242 182 L242 214 L182 214 Z" fill="#0b3b73"/>
+    <path d="M254 182 L308 182 L326 214 L254 214 Z" fill="#0b3b73"/>
+    <!-- Hull -->
+    <path d="M84 242 L428 242 Q410 296 360 314 L148 314 Q102 314 84 242 Z" fill="#ffffff"/>
+    <!-- Accent stripe on hull -->
+    <path d="M108 266 L402 266 L392 282 L118 282 Z" fill="#0ea5e9"/>
+  </g>
+  <!-- Flowing river waves -->
+  <path d="M68 356 Q116 332 164 356 T260 356 T356 356 T444 356" fill="none" stroke="url(#wave)" stroke-width="18" stroke-linecap="round"/>
+  <path d="M104 396 Q142 378 180 396 T256 396 T332 396 T408 396" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="12" stroke-linecap="round"/>
+  <!-- Bold clean brand initials/name -->
+  <text x="256" y="462" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="800" font-size="44" letter-spacing="4" fill="#ffffff">MANU</text>
+</svg>
