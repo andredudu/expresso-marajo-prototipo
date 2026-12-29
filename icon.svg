@@ -29,5 +29,5 @@
   <path d="M68 356 Q116 332 164 356 T260 356 T356 356 T444 356" fill="none" stroke="url(#wave)" stroke-width="18" stroke-linecap="round"/>
   <path d="M104 396 Q142 378 180 396 T256 396 T332 396 T408 396" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="12" stroke-linecap="round"/>
   <!-- Bold clean brand initials/name -->
-  <text x="256" y="462" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="800" font-size="44" letter-spacing="4" fill="#ffffff">MANU</text>
+  <text x="256" y="462" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="800" font-size="44" letter-spacing="4" fill="#ffffff">MANÚ</text>
 </svg>

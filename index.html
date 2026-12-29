@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://ckkicwlzvtfueelqnjwb.supabase.co wss://ckkicwlzvtfueelqnjwb.supabase.co https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; object-src 'none'" />
-  <title>Expresso Manu · Icoaraci–Marajó</title>
+  <title>Expresso Manú · Icoaraci–Marajó</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Expresso Manu" />
+  <meta name="apple-mobile-web-app-title" content="Expresso Manú" />
   <meta name="theme-color" content="#071e3d" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23071e3d'/%3E%3Cpath d='M10 46c5 0 7-3 12-3s7 3 12 3 7-3 12-3 7 3 10 3' fill='none' stroke='%230d9488' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M14 38l5-16h26l5 16' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M25 22v-8h14v8' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1938,7 +1938,7 @@
             </svg>
           </div>
           <div>
-            <h1>Expresso Manu</h1>
+            <h1>Expresso Manú</h1>
             <div class="brand-sub">Icoaraci ↔ Marajó · Passageiro a pé</div>
           </div>
         </div>
@@ -2385,7 +2385,7 @@
     </section>
 
     <footer class="site-footer" id="site-footer">
-      <span>Expresso Manu · Terminal Hidroviário de Icoaraci ↔ Ilha do Marajó</span> ·
+      <span>Expresso Manú · Terminal Hidroviário de Icoaraci ↔ Ilha do Marajó</span> ·
       <button class="footer-link" type="button" onclick="openOperatorArea()">Área do operador</button>
     </footer>
   </main>
@@ -4229,14 +4229,14 @@
       const isFree = pendingOrder.type === 'gratuidade';
       const msg = isFree
         ? [
-            'Olá! Segue a foto do documento para conferência da minha *gratuidade* no *Expresso Manu*:',
+            'Olá! Segue a foto do documento para conferência da minha *gratuidade* no *Expresso Manú*:',
             '• Código: *' + pendingOrder.code + '*',
             '• Passageiro: ' + pendingOrder.name,
             '• Travessia: ' + pendingOrder.routeLabel + ' (' + formatDateBR(pendingOrder.date) + ' às ' + pendingOrder.time + ')',
             '• Assento(s): ' + pendingOrder.seats.join(', ')
           ].join('\n')
         : [
-            'Olá! Segue o comprovante do Pix da minha reserva no *Expresso Manu*:',
+            'Olá! Segue o comprovante do Pix da minha reserva no *Expresso Manú*:',
             '• Código: *' + pendingOrder.code + '*',
             '• Passageiro: ' + pendingOrder.name,
             '• Travessia: ' + pendingOrder.routeLabel + ' (' + formatDateBR(pendingOrder.date) + ' às ' + pendingOrder.time + ')',
@@ -4413,7 +4413,7 @@
         return;
       }
       const phone = (digits.length === 10 || digits.length === 11) ? '55' + digits : digits;
-      const msg = 'Olá! Preciso de ajuda para reservar uma passagem no Expresso Manu.';
+      const msg = 'Olá! Preciso de ajuda para reservar uma passagem no Expresso Manú.';
       window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
     }
 
@@ -4522,7 +4522,7 @@
       if (!document.getElementById('step-ticket').classList.contains('hidden')) {
         return ticketSpeech(displayedTicket);
       }
-      return 'Olá! Tudo bem? Para reservar sua passagem no Expresso Manu, comece escolhendo a viagem. ' +
+      return 'Olá! Tudo bem? Para reservar sua passagem no Expresso Manú, comece escolhendo a viagem. ' +
         'Para a ida, toque em Icoaraci para Marajó. Para a volta, toque em Marajó para Icoaraci. ' +
         'Depois, escolha a data da viagem e toque no horário que preferir. Você pode reservar até dez lugares pela internet. ' +
         'Mais abaixo, preencha o nome completo e informe o número do seu CPF ou RG, que é obrigatório para o embarque. ' +
@@ -4861,7 +4861,7 @@
       const activeList = getManifestBookings();
       const totalPax = activeList.reduce((acc, b) => acc + b.qty, 0);
       const dateVal = formatDateBR(document.getElementById('trip-date').value);
-      document.getElementById('manifest-meta').textContent = 'Expresso Manu · ' + dateVal + ' · ' + totalPax + ' passageiro(s) ativos';
+      document.getElementById('manifest-meta').textContent = 'Expresso Manú · ' + dateVal + ' · ' + totalPax + ' passageiro(s) ativos';
 
       const rows = activeList.length === 0
         ? '<p class="muted">Nenhum passageiro ativo na lista.</p>'
